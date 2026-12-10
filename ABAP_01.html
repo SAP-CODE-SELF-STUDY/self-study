@@ -95,6 +95,13 @@ details[open]>summary::before{content:"▾"}
   .side{position:fixed;left:0;top:var(--hh,60px);z-index:20;background:#fff;border-right:1px solid var(--line);box-shadow:4px 0 16px rgba(0,0,0,.12);transform:translateX(-105%);transition:transform .2s;width:250px}
   body.side-open .side{transform:none}
 }
+
+/* ---- 이름 클릭 복사 ---- */
+.nm{cursor:pointer;position:relative;transition:background .15s}
+.nm::after{content:"⧉";margin-left:5px;font-size:11px;opacity:.6}
+.nm:hover{background:#d6e2fb}
+.nm.copied{background:#1e7d4f!important;color:#fff!important}
+.nm.copied::after{content:"복사됨";opacity:1;font-family:inherit}
 </style>
 </head>
 <body>
@@ -464,6 +471,15 @@ updProg();
   }
   addEventListener('scroll',mark,{passive:true}); mark();
 })();
+
+// ---- 이름 클릭 복사 ----
+document.addEventListener('click', async e => {
+  const el = e.target.closest('.nm'); if(!el) return;
+  const t = el.textContent.trim();
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch(__){} ta.remove(); }
+  el.classList.add('copied'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('copied'),1000);
+});
 </script>
 </body>
 </html>

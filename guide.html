@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP 자습 · 도움말</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e2e5ea;--tx:#1f2430;--sub:#5b6474;--acc:#2f5fd0;--acc-bg:#eaf0fd;--yel-bg:#fff7e0;--grn-bg:#e9f6ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0;flex:1;min-width:140px}
+.top h1 a{color:var(--sub);text-decoration:none;font-weight:400}
+.me{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.me input{width:44px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:center}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px}
+nav a{flex:none;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}
+nav a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:900px;margin:0 auto;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:16px;scroll-margin-top:90px}
+h2{margin:0 0 8px;font-size:18px}
+h3{margin:14px 0 4px;font-size:15px}
+ol,ul{margin:4px 0;padding-left:22px}
+li{margin:2px 0}
+code,.nm{background:var(--acc-bg);color:var(--acc);padding:1px 6px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:13px}
+kbd{display:inline-block;padding:0 6px;border:1px solid #c9ced8;border-bottom-width:2px;border-radius:4px;background:#fafbfc;font:12px/1.6 Consolas,monospace}
+pre.tree{background:#1e222a;color:#d8dee9;border-radius:8px;padding:10px 14px;font:13px/1.6 Consolas,"D2Coding",monospace;overflow-x:auto;margin:6px 0}
+pre.tree .c{color:#7f9f7f}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f1f3f6;font-weight:600;white-space:nowrap}
+td:first-child{white-space:nowrap}
+.box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+.warn{background:var(--yel-bg)}
+.tip{background:var(--grn-bg)}
+
+/* ---- 사이드바 / 맨 위로 ---- */
+.wrap{display:flex;align-items:flex-start;max-width:1180px;margin:0 auto}
+.wrap>main{flex:1;min-width:0;margin:0}
+.side{position:sticky;top:var(--hh,60px);width:230px;flex:none;height:calc(100vh - var(--hh,60px));overflow-y:auto;padding:14px 4px 24px 14px;font-size:13px}
+.side .st{font-size:12px;font-weight:700;color:var(--sub);margin:0 0 6px 6px}
+.side a{display:block;padding:3px 8px;border-radius:6px;color:var(--tx);text-decoration:none;line-height:1.45}
+.side a:hover{background:#eceff4}
+.side a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.side a.sub{padding-left:22px;font-size:12px;color:var(--sub)}
+.side a.sub.on{color:var(--acc)}
+.side a.sub.ok::after{content:" ✓";color:#1e7d4f;font-weight:700}
+.side .grp{margin-bottom:4px}
+.side .pid2{display:inline-block;min-width:22px;font-weight:700}
+.tg{display:none;font:inherit;font-size:16px;line-height:1;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+#totop{position:fixed;right:16px;bottom:16px;z-index:30;padding:8px 12px;border:none;border-radius:999px;background:var(--tx);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s}
+#totop.show{opacity:.85;pointer-events:auto}
+#totop:hover{opacity:1}
+@media (min-width:900px){ header nav{display:none} }
+@media (max-width:899px){
+  .tg{display:inline-block}
+  .side{position:fixed;left:0;top:var(--hh,60px);z-index:20;background:#fff;border-right:1px solid var(--line);box-shadow:4px 0 16px rgba(0,0,0,.12);transform:translateX(-105%);transition:transform .2s;width:250px}
+  body.side-open .side{transform:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button class="tg" id="tg" aria-label="목차">☰</button>
+    <h1><a href="index.html">SAP 자습</a> · 도움말</h1>
+    <label class="me">내 번호 G<input id="num" maxlength="2" placeholder="##"></label>
+  </div>
+  <nav id="nav">
+    <a href="#flow">진행 방법</a>
+    <a href="#pkg">패키지 만들기</a>
+    <a href="#prog">프로그램 만들기</a>
+    <a href="#err">활성화 오류 읽기</a>
+    <a href="#debug">디버깅</a>
+    <a href="#keys">단축키</a>
+    <a href="#tips">알아두면 좋은 것</a>
+  </nav>
+</header>
+<div class="wrap">
+<aside class="side" id="side"><div class="st">도움말</div><a href="#flow">진행 방법</a><a href="#pkg">패키지 만들기</a><a href="#prog">프로그램 만들기</a><a href="#err">활성화 오류 읽기</a><a href="#debug">디버깅</a><a href="#keys">단축키</a><a href="#tips">알아두면 좋은 것</a></aside>
+<main>
+
+<section id="flow">
+<h2>진행 방법</h2>
+<ol>
+  <li>패키지와 프로그램을 만듭니다. (아래 <a href="#pkg">패키지 만들기</a> 참고)</li>
+  <li>문제 페이지에서 <b>원본 복사</b> → 내 프로그램에 붙여넣기 → 활성화 → 실행해서 정상 결과를 먼저 봅니다.</li>
+  <li><b>버그 소스 복사</b> → 같은 프로그램에 덮어쓰기 → 활성화 → 실행합니다.</li>
+  <li>증상을 확인하고 원인을 찾습니다. 활성화 오류는 오류 메시지부터, 실행 결과 버그는 디버거로 값을 보면서 찾습니다.</li>
+  <li>막히면 힌트를 하나씩 엽니다. 고쳤으면 정답과 비교하고 <b>풀었음</b>에 체크합니다.</li>
+  <li>다음 문제 전에 원본을 다시 붙여넣어 되돌립니다.</li>
+</ol>
+<div class="box tip">페이지 맨 위 <b>내 번호</b>에 본인 번호(예: 04)를 넣으면, 소스 안의 프로그램 이름이 내 이름으로 바뀌어서 복사됩니다. 한 번 넣으면 다른 페이지에서도 기억합니다.</div>
+</section>
+
+<section id="pkg">
+<h2>패키지 만들기</h2>
+<p>강사님 패키지처럼 큰 패키지 하나 아래에 단원별 서브 패키지를 둡니다. 이렇게 해 두면 단원별로 프로그램이 정리돼서 나중에 찾기 쉽습니다.</p>
+<pre class="tree"><span class="nm">YG##_ABAP</span>              <span class="c">← 메인 패키지</span>
+ ├─ <span class="nm">YG##_ABAP_01</span>       <span class="c">← 01. 타입 &amp; 변수 선언</span>
+ │    ├─ <span class="nm">YG##_ABAP_01_00</span>
+ │    ├─ <span class="nm">YG##_ABAP_01_01</span>
+ │    └─ ...
+ ├─ <span class="nm">YG##_ABAP_02</span>       <span class="c">← 02. 기본 문법</span>
+ └─ ...</pre>
+
+<h3>1. 메인 패키지 만들기</h3>
+<ol>
+  <li>SE80 실행 → 왼쪽 위 목록에서 <b>Package</b> 선택</li>
+  <li>아래 칸에 <span class="nm">YG##_ABAP</span> 입력 → <kbd>Enter</kbd></li>
+  <li>"패키지가 없습니다. 만들까요?" → <b>Yes</b></li>
+  <li>창에 아래처럼 입력하고 저장(체크 버튼)
+    <table>
+      <tr><th>Package</th><td><span class="nm">YG##_ABAP</span> (자동으로 들어가 있음)</td></tr>
+      <tr><th>Short Description</th><td>아무거나 (예: ABAP 자습)</td></tr>
+      <tr><th>Superpackage</th><td>비워 둠</td></tr>
+      <tr><th>Package Type</th><td>Development Package 그대로</td></tr>
+      <tr><th>Software Component</th><td>아래 주의 상자 참고</td></tr>
+    </table>
+  </li>
+  <li>Transport Request 창이 뜨면 아래 주의 상자 참고</li>
+</ol>
+
+<h3>2. 서브 패키지 만들기</h3>
+<ol>
+  <li>SE80에서 똑같이 Package 선택 → <span class="nm">YG##_ABAP_01</span> 입력 → <kbd>Enter</kbd> → <b>Yes</b></li>
+  <li>입력 내용은 메인 패키지와 같고, <b>Superpackage</b>에만 <span class="nm">YG##_ABAP</span>을 넣습니다.</li>
+  <li>저장하면 SE80에서 <span class="nm">YG##_ABAP</span>을 열었을 때 아래에 <span class="nm">YG##_ABAP_01</span>이 보입니다.</li>
+  <li>02, 03… 단원은 그 단원을 시작할 때 같은 방법으로 만들면 됩니다.</li>
+</ol>
+
+<div class="box warn">
+<b>Software Component / Transport Request 주의</b><br>
+교육 서버 설정에 따라 다릅니다. 처음 한 번은 같이 확인하면서 만들어요.
+<ul>
+  <li>Transport Request(요청 번호) 창이 뜨면: 수업 때 쓰던 요청을 고르거나, 새로 만들기(Create Request)로 하나 만들어서 계속 씁니다.</li>
+  <li>요청 없이 연습용으로만 쓰고 싶으면 Software Component에 <code>LOCAL</code>을 넣으면 됩니다. 이렇게 만든 패키지는 다른 서버로 옮길 수 없지만, 자습용으로는 상관없습니다.</li>
+  <li>메인 패키지와 서브 패키지는 같은 Software Component로 맞춰 주세요.</li>
+</ul>
+</div>
+</section>
+
+<section id="prog">
+<h2>프로그램 만들기</h2>
+<ol>
+  <li>SE80에서 <span class="nm">YG##_ABAP_01</span> 패키지를 열고, 패키지 이름에서 <b>마우스 오른쪽</b> → <b>Create</b> → <b>Program</b></li>
+  <li>이름 <span class="nm">YG##_ABAP_01_00</span> 입력, <b>With TOP INCL.</b> 체크는 <b>해제</b> → 계속</li>
+  <li>Type은 <b>Executable Program</b> 그대로 → 저장</li>
+  <li>패키지가 <span class="nm">YG##_ABAP_01</span>로 들어가 있는지 확인하고 저장 (요청 창이 뜨면 패키지 만들 때와 같은 요청 선택)</li>
+</ol>
+<div class="box tip">SE38에서 만들어도 됩니다. 저장할 때 나오는 창에서 <b>Local Object</b>를 누르지 말고 Package 칸에 <span class="nm">YG##_ABAP_01</span>을 넣으면 됩니다. Local Object를 누르면 $TMP로 들어가서 패키지에 안 보입니다.</div>
+<h3>붙여넣기</h3>
+<ol>
+  <li>문제 페이지에서 <b>원본 복사</b> 또는 <b>버그 소스 복사</b></li>
+  <li>에디터에서 <kbd>Ctrl</kbd>+<kbd>A</kbd>로 전부 선택 → <kbd>Ctrl</kbd>+<kbd>V</kbd>로 덮어쓰기</li>
+  <li>REPORT 줄의 이름이 내 프로그램 이름과 같은지 확인 (내 번호를 넣었으면 자동으로 맞춰져 있음)</li>
+</ol>
+</section>
+
+<section id="err">
+<h2>활성화 오류 읽기</h2>
+<ol>
+  <li>활성화(<kbd>Ctrl</kbd>+<kbd>F3</kbd>)하면 아래쪽에 오류 목록이 나옵니다.</li>
+  <li>오류 줄을 <b>더블클릭</b>하면 에디터에서 그 줄로 이동합니다.</li>
+  <li>메시지에 나오는 <b>이름</b>(변수, 타입)을 먼저 봅니다. "모른다(unknown)", "선언되지 않았다"면 그 이름이 어디서 만들어지는지 찾습니다.</li>
+  <li>그 줄이 멀쩡해 보이면 <b>바로 위 줄</b>을 봅니다. 마침표(.)와 콤마(,) 실수는 오류가 다음 줄에서 나는 경우가 많습니다.</li>
+</ol>
+<div class="box tip">활성화 전에 <kbd>Ctrl</kbd>+<kbd>F2</kbd>(문법 검사)만 먼저 해 봐도 됩니다. 결과는 같고, 오류가 없으면 아래에 "문법 오류 없음"이 나옵니다.</div>
+</section>
+
+<section id="debug">
+<h2>디버깅</h2>
+<h3>디버거 켜는 법</h3>
+<ul>
+  <li><b>브레이크포인트</b>: 에디터에서 멈추고 싶은 줄에 커서를 두고 정지 표시 버튼(Set/Delete Breakpoint)을 누르거나, 줄 번호 왼쪽을 클릭합니다. 그다음 <kbd>F8</kbd>로 실행하면 그 줄에서 멈춥니다.</li>
+  <li><b>/h</b>: 선택 화면에서 왼쪽 위 명령 칸에 <code>/h</code> 입력 → <kbd>Enter</kbd> → 실행하면 첫 줄부터 디버거로 들어갑니다.</li>
+</ul>
+<h3>디버거 안에서</h3>
+<table>
+  <tr><th><kbd>F5</kbd></th><td>한 줄 실행 (PERFORM이 있으면 FORM 안으로 들어감)</td></tr>
+  <tr><th><kbd>F6</kbd></th><td>한 줄 실행 (PERFORM은 안으로 안 들어가고 한 번에 실행)</td></tr>
+  <tr><th><kbd>F7</kbd></th><td>지금 FORM을 끝까지 실행하고 호출한 곳으로 돌아감</td></tr>
+  <tr><th><kbd>F8</kbd></th><td>다음 브레이크포인트까지 (없으면 끝까지) 실행</td></tr>
+</table>
+<ul>
+  <li>코드에서 변수 이름을 <b>더블클릭</b>하면 오른쪽에 값이 나옵니다.</li>
+  <li>Internal Table을 더블클릭하면 몇 줄인지 나오고, 그걸 다시 더블클릭하면 표로 내용이 보입니다.</li>
+  <li><code>SY-SUBRC</code>, <code>SY-TABIX</code>도 똑같이 이름을 넣어서 볼 수 있습니다.</li>
+</ul>
+<div class="box tip"><b>실행 결과 버그 찾는 순서</b><br>
+① 결과에서 틀린 값을 하나 정한다 → ② 그 값을 출력하는 WRITE 줄을 찾는다 → ③ 그 변수에 값이 들어가는 줄들을 거꾸로 찾아 올라간다 → ④ 그 근처에 브레이크포인트를 걸고 값이 언제 틀어지는지 본다.</div>
+</section>
+
+<section id="keys">
+<h2>자주 쓰는 단축키</h2>
+<h3>기본</h3>
+<table><tr><th><kbd>F1</kbd></th><td>도움말</td></tr><tr><th><kbd>F3</kbd></th><td>뒤로 가기</td></tr><tr><th><kbd>F4</kbd></th><td>조회 (입력 칸에서 값 목록 보기)</td></tr><tr><th><kbd>F6</kbd></th><td>신규 생성</td></tr><tr><th><kbd>F8</kbd></th><td>실행</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>F1</kbd></th><td>Change / Display 전환</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>F3</kbd></th><td>활성화 (Active)</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>/</kbd></th><td>명령 칸으로 이동 (T-Code 입력)</td></tr><tr><th><kbd>Shift</kbd>+<kbd>F12</kbd></th><td>전체 화면</td></tr></table>
+<h3>에디터 편의 기능</h3>
+<table><tr><th><kbd>Ctrl</kbd>+<kbd>D</kbd></th><td>현재 줄 복사</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></th><td>현재 줄 지우기</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></th><td>현재 줄 잘라내기</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>,</kbd> / <kbd>Ctrl</kbd>+<kbd>.</kbd></th><td>주석 / 주석 해제</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↓</kbd></th><td>현재 줄을 위 / 아래로 옮기기</td></tr><tr><th><kbd>Ctrl</kbd>+<kbd>Backspace</kbd> / <kbd>Ctrl</kbd>+<kbd>Del</kbd></th><td>단어 단위로 지우기</td></tr></table>
+</section>
+
+<section id="tips">
+<h2>알아두면 좋은 것</h2>
+<ul>
+  <li><b>타입이 궁금하면 더블클릭</b>: 에디터에서 <code>S_CONN_ID</code>, <code>SCARR</code> 같은 이름을 더블클릭하면 SE11 정의로 바로 갑니다. 길이와 타입을 거기서 확인하고 <kbd>F3</kbd>로 돌아오면 됩니다.</li>
+  <li><b>PERFORM 따라가기</b>: <code>PERFORM SELECT_SCARR</code>의 이름을 더블클릭하면 FORM으로 이동합니다.</li>
+  <li><b>주석을 믿지 말기</b>: 주석과 코드가 다를 때는 코드가 실제로 실행되는 것입니다. 버그 문제 중에는 주석은 맞는데 코드만 바뀐 것도 있습니다.</li>
+  <li><b>원본 결과를 먼저 기억하기</b>: 정상 결과를 모르면 뭐가 틀렸는지도 모릅니다. 원본 실행 결과를 캡처해 두면 편합니다.</li>
+  <li><b>한 번에 하나만 바꾸기</b>: 고칠 때 여러 군데를 한꺼번에 바꾸면 뭐 때문에 고쳐졌는지 모릅니다.</li>
+</ul>
+</section>
+
+</main>
+</div>
+<button id="totop">▲ 맨 위로</button>
+<script>
+const numEl=document.getElementById('num');
+const named=[...document.querySelectorAll('.nm')];
+named.forEach(el=>el.dataset.orig=el.innerHTML);
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function apply(){const n=numEl.value.trim();named.forEach(el=>el.innerHTML=n?el.dataset.orig.replaceAll('YG##','YG'+n):el.dataset.orig)}
+numEl.value=get('ss_num')||'';
+numEl.addEventListener('input',()=>{numEl.value=numEl.value.replace(/\D/g,'');set('ss_num',numEl.value);apply()});
+apply();
+
+// ---- 사이드바 / 맨 위로 ----
+(function(){
+  const hdr=document.querySelector('header');
+  const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');
+  setH(); addEventListener('resize',setH);
+  const side=document.getElementById('side');
+  document.getElementById('tg').addEventListener('click',()=>document.body.classList.toggle('side-open'));
+  side.addEventListener('click',e=>{ if(e.target.closest('a')) document.body.classList.remove('side-open'); });
+  const top=document.getElementById('totop');
+  addEventListener('scroll',()=>top.classList.toggle('show',scrollY>400),{passive:true});
+  top.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+  // 현재 위치 표시
+  const sl=[...side.querySelectorAll('a')];
+  const targets=sl.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  function mark(){
+    const y=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+100;
+    let curMain=null,curSub=null;
+    targets.forEach(t=>{ if(t.getBoundingClientRect().top-y<=0){ if(t.tagName==='SECTION') {curMain=t.id; curSub=null;} else curSub=t.id; } });
+    if(!curMain && targets[0]) curMain=targets[0].id;
+    sl.forEach(a=>{const id=a.getAttribute('href').slice(1); a.classList.toggle('on', id===curMain || id===curSub);});
+    document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curMain));
+  }
+  addEventListener('scroll',mark,{passive:true}); mark();
+})();
+</script>
+</body>
+</html>

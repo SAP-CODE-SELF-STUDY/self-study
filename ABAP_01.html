@@ -595,7 +595,7 @@ function updProg(){
   progEl.innerHTML = `${n} / 22 해결<div class="bar"><i style="width:${Math.round(n*100/22)}%"></i></div>`;
 }
 bugs.forEach(b => {
-  const key = 'ss_solved_' + b.id;
+  const key = 'ss_solved_01_' + b.id;
   const lab = document.createElement('label'); lab.className='chk';
   const cb = document.createElement('input'); cb.type='checkbox';
   cb.checked = store.get(key) === '1';
@@ -610,7 +610,7 @@ updProg();
 
 // ---- 예상해 보기 메모 ----
 document.querySelectorAll('.guess textarea').forEach(ta=>{
-  const k='ss_guess_'+ta.dataset.k;
+  const k='ss_guess_01_'+ta.dataset.k;
   ta.value=store.get(k)||'';
   ta.addEventListener('input',()=>store.set(k,ta.value));
 });

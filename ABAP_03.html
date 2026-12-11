@@ -151,6 +151,7 @@ details[open]>summary::before{content:"▾"}
 .rc table{width:100%;border-collapse:collapse;margin-top:6px}
 .rc th{text-align:left;padding:2px 6px 2px 0;font-weight:400;white-space:nowrap}.rc td{padding:2px 0;color:var(--sub)}
 .rc kbd{display:inline-block;padding:0 5px;border:1px solid #c9ced8;border-bottom-width:2px;border-radius:4px;background:#fafbfc;font:11px/1.6 Consolas,monospace}
+li.key{background:#fff4d6;border-radius:6px;padding:2px 6px;margin-left:-6px}
 .rc a{display:inline-block;margin-top:6px;font-size:12px;color:var(--acc);text-decoration:none;font-weight:600}
 
 /* ---- 패키지 이동 ---- */
@@ -192,7 +193,8 @@ details[open]>summary::before{content:"▾"}
       <li>패키지 <code class="nm" data-name="YG##_ABAP_03">YG##_ABAP_03</code> 안에 <code class="nm" data-name="YG##_ABAP_03_00">YG##_ABAP_03_00</code> 형식으로 프로그램을 만들어요. 위에 내 번호를 넣으면 소스 안 이름도 바뀌어요.</li>
       <li>(선택) <b>원본 복사</b>로 붙여넣고 실행해서 정상 결과를 직접 봐도 돼요. 문제마다 <b>정상</b> 결과가 적혀 있어서 건너뛰어도 돼요.</li>
       <li><b>버그 소스 복사</b>로 같은 프로그램에 덮어쓰고 활성화 → 실행해요. <b>번호가 같은 문제(예: 05-1, 05-2, 05-3)는 프로그램 하나(<code class="nm" data-name="YG##_ABAP_03_05">YG##_ABAP_03_05</code>)에 계속 덮어쓰면서 진행하는 걸 권장해요.</b> 프로그램을 문제마다 새로 만들 필요가 없어요.</li>
-      <li>증상을 확인하고, 디버거로 원인을 찾아요. 막히면 힌트를 하나씩 열어요.</li>
+      <li class="key"><b>★ 버그를 먼저 재현해서 눈으로 확인해요.</b> 고치기 전에, 실행해서 "지금" 증상이 정말 그렇게 나오는지 직접 봐요. 활성화 오류면 활성화해서 오류 메시지를 직접 띄워 봐요. 눈으로 확인하지 않고 고치면, 고친 뒤에도 뭐가 바뀌었는지 알 수 없어요.</li>
+      <li>버그 소스를 보고 원인을 추리한 뒤, 디버거로 확인해요. 막히면 힌트를 하나씩 열어요.</li>
       <li>고쳤으면 정답과 비교하고, 정답 맨 위의 핵심을 읽어요. 다음 문제는 그 문제의 버그 소스로 덮어쓰면 돼요.</li>
     </ol>
   </div>
@@ -481,7 +483,7 @@ WHEN pa_rj.  (오류 메시지)</pre></div></div></details>
   <div class="rc"><span class="must">필독</span><b>🔍 잊지 말기</b>
     <ul><li>고치기 전에 결과를 먼저 추리해 봐요</li><li>직접 실행해서 확인해요</li><li>같은 프로그램을 반복해서 봐요</li><li>다잉 메시지(에러)는 영어 단어부터 천천히 읽어요</li><li>처음엔 힌트 보면서, 다시 풀 땐 힌트 없이</li></ul></div>
   <div class="rc"><b>진행 순서</b>
-    <ol><li>원본 실행 → 결과 보기</li><li>버그 소스 덮어쓰기</li><li>정상 / 지금 비교</li><li>디버거로 원인 찾기</li><li>정답의 핵심 읽기</li></ol></div>
+    <ol><li>(선택) 원본 실행</li><li>버그 소스 덮어쓰기</li><li class="key">★ 버그 재현: 지금 증상 눈으로 확인</li><li>디버거로 원인 찾기</li><li>정답의 핵심 읽기</li></ol></div>
   <div class="rc"><b>디버거 키</b>
     <table><tr><th><kbd>F5</kbd></th><td>한 줄 (FORM 안으로)</td></tr><tr><th><kbd>F6</kbd></th><td>한 줄 (FORM은 한 번에)</td></tr><tr><th><kbd>F7</kbd></th><td>FORM 끝내고 돌아가기</td></tr><tr><th><kbd>F8</kbd></th><td>다음 브레이크포인트까지</td></tr></table>
     <a href="guide.html#debug">디버깅 도움말 →</a></div>

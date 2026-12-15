@@ -210,4 +210,65 @@ function setup(){
   paint();
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+
+// ---- 사이드바 너비를 마우스로 조절 (넓은 화면만, 고른 너비는 기억) ----
+// 사이드바를 넓히면 본문이 그만큼 좁아지고, 좁히면 본문이 넓어진다. 경계를 더블클릭하면 처음 너비로
+const SIDE_DEF = 232, SIDE_MIN = 180, SIDE_MAX = 420, MAIN_DEF = 880;
+function applySide(w){
+  const r = document.documentElement.style;
+  r.setProperty('--side-w', w + 'px');
+  r.setProperty('--main-w', (MAIN_DEF + SIDE_DEF - w) + 'px');
+}
+const savedSide = +ls.get('ss_side_w');
+if(savedSide >= SIDE_MIN && savedSide <= SIDE_MAX) applySide(savedSide);
+function setupGrip(){
+  const side = document.getElementById('side');
+  if(!side || side.querySelector('.side-grip')) return;
+  const st = document.createElement('style');
+  st.textContent = `.side-grip{position:absolute;top:0;bottom:0;right:-4px;width:8px;z-index:4;cursor:col-resize;touch-action:none}
+.side-grip::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .15s}
+.side-grip:hover::after,body.side-drag .side-grip::after{background:#b9a6dc}
+body.side-drag{cursor:col-resize;user-select:none}
+body.side-drag .side{transition:none!important}
+body.side-hide .side-grip{display:none}
+@media (max-width:899px){.side-grip{display:none}}`;
+  document.head.append(st);
+  if(getComputedStyle(side).position === 'static') side.style.position = 'relative';
+  const g = document.createElement('div');
+  g.className = 'side-grip'; g.title = '끌어서 목차 너비 조절 · 더블클릭하면 처음 너비로';
+  side.append(g);
+  let x0 = 0, w0 = 0;
+  const move = e => {
+    const w = Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w0 + e.clientX - x0)));
+    applySide(w);
+  };
+  const up = () => {
+    document.body.classList.remove('side-drag');
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    ls.set('ss_side_w', String(Math.round(side.getBoundingClientRect().width)));
+  };
+  g.addEventListener('pointerdown', e => {
+    if(e.button !== 0) return;
+    e.preventDefault();
+    x0 = e.clientX; w0 = side.getBoundingClientRect().width;
+    document.body.classList.add('side-drag');
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+  g.addEventListener('dblclick', () => { applySide(SIDE_DEF); ls.del('ss_side_w'); });
+}
+// ---- 마우스가 사이드바 위에 있으면 사이드바만 스크롤 (끝에 닿아도 본문은 안 움직임) ----
+function setupSideWheel(){
+  const side = document.getElementById('side');
+  if(!side || side._wheel) return;
+  side._wheel = true;
+  side.addEventListener('wheel', e => {
+    if(e.ctrlKey) return;                                   // Ctrl+휠 확대/축소는 그대로
+    const box = side.querySelector('.side-in') || side;
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
+    box.scrollTop += e.deltaY * k;
+  }, {passive:false});
+}
+function setupSide(){ setupGrip(); setupSideWheel(); }
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupSide); else setupSide();
 })();

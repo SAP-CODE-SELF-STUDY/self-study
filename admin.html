@@ -48,6 +48,21 @@ tr.sel td{background:var(--acc-bg)}
 .dm-head{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;background:#fff;padding:4px 0 8px;margin:-4px 0 6px;z-index:1}
 .dm-head h2{margin:0;flex:1}
 body.dm-open{overflow:hidden}
+.badge{display:inline-block;min-width:20px;text-align:center;font-size:12px;font-weight:700;color:#fff;background:#c0392b;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.badge[hidden]{display:none}
+.ql{display:grid;gap:10px}
+.qi{border:1px solid var(--line);border-left:3px solid #e3c98f;border-radius:8px;padding:10px 14px}
+.qi.done{border-left-color:#9db8ec}
+.qi .qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.qi .qh a{font-size:13px;color:var(--acc);text-decoration:none}
+.qi .qb{margin:6px 0;white-space:pre-wrap}
+.qi .qb.empty{color:var(--sub);font-style:italic}
+.qi textarea{width:100%;min-height:70px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;line-height:1.55;resize:vertical}
+.qi .qa{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.qi .qa .msg{margin:0}
+.tag.wait{background:#fff3d6;color:#8a5a00}
+.tag.new{background:#e5edfb;color:#2f5fd0}
+td .qn{color:#8a5a00;font-weight:700}
 </style>
 </head>
 <body>
@@ -61,6 +76,13 @@ body.dm-open{overflow:hidden}
   </form>
 
   <div id="app" hidden>
+    <section class="card">
+      <h2>질문함<span class="badge" id="qBadge" hidden></span></h2>
+      <div class="tabs" id="qTabs"></div>
+      <div class="ql" id="qList"></div>
+      <p class="sum" id="qOff" hidden>질문 기능이 아직 서버에 없어요. Supabase SQL Editor에서 <b>sql/3_questions.sql</b>을 실행해 주세요.</p>
+    </section>
+
     <section class="card">
       <h2>친구별 진행</h2>
       <p class="sum" id="sum"></p>
@@ -135,13 +157,14 @@ async function enter(){
   ss.set('ss_admin_pw', PW);
   $('loginBox').hidden=true; $('app').hidden=false; $('logout').hidden=false; $('refresh').hidden=false;
   drawOverview();
+  loadQ();
   if(selUser && users.some(u=>u.id===selUser) && !$('detail').hidden) showDetail(selUser); else if(!users.some(u=>u.id===selUser)) { selUser=null; closeDetail(); }
   return true;
 }
 
 function drawOverview(){
   const totals = Object.fromEntries(PKGS.map(p=>[p, META[p].bugs.length]));
-  const head = '<tr><th>이름</th><th>비밀번호</th>' + PKGS.map(p=>`<th>${p}. ${esc(META[p].title)}</th>`).join('') + '<th>추리 성공</th><th>마지막 활동</th><th></th></tr>';
+  const head = '<tr><th>이름</th><th>비밀번호</th>' + PKGS.map(p=>`<th>${p}. ${esc(META[p].title)}</th>`).join('') + '<th>추리 성공</th><th>질문</th><th>마지막 활동</th><th></th></tr>';
   const rows = users.map(u=>{
     const a = ago(u.last_seen);
     let hit = 0;
@@ -153,11 +176,11 @@ function drawOverview(){
     return `<tr data-id="${u.id}" class="${u.id===selUser?'sel':''}">
       <td class="nm"><b>${esc(u.name)}</b><small>${esc(u.login_id.toUpperCase())}</small></td>
       <td>${u.pw_set ? '<span class="tag yes">정함</span>' : '<span class="tag">아직</span>'}</td>
-      ${cells}<td>${hit}</td>
+      ${cells}<td>${hit}</td><td>${u.q_open ? `<span class="qn">🙋 ${u.q_open}</span>` : '<span class="dim">-</span>'}</td>
       <td class="${a.late?'late':''}">${a.txt}</td>
       <td class="acts"><button class="sm" data-act="detail">상세</button> <button class="sm" data-act="reset">비밀번호 초기화</button> <button class="sm danger" data-act="del">삭제</button></td></tr>`;
   }).join('');
-  $('ov').innerHTML = head + (rows || `<tr><td colspan="${PKGS.length+5}" class="dim">아직 아이디가 없어요. 아래에서 추가해 주세요.</td></tr>`);
+  $('ov').innerHTML = head + (rows || `<tr><td colspan="${PKGS.length+6}" class="dim">아직 아이디가 없어요. 아래에서 추가해 주세요.</td></tr>`);
   const late = users.filter(u=>ago(u.last_seen).late).length;
   $('sum').textContent = `${users.length}명` + (late ? ` · 이틀 넘게 안 한 사람 ${late}명 (빨간색)` : '');
 }
@@ -238,6 +261,48 @@ $('rangeForm').addEventListener('submit', async e=>{
     msg.className='msg ok'; msg.textContent=`G${String(a).padStart(2,'0')} ~ G${String(b).padStart(2,'0')} 중 새로 ${n}개를 만들었어요.`;
     await enter();
   }catch(err){ msg.textContent='만들지 못했어요: '+err.message; }
+});
+// ---- 질문함 ----
+let QS = [], qTab = 'open';
+const bugInfo = (p, b) => (META[p] && META[p].bugs.find(x=>x.id===b)) || {no:b, prog:''};
+async function loadQ(){
+  try{ QS = await rpc('ss_admin_questions', {p_pw:PW}); $('qOff').hidden = true; }
+  catch(e){ QS = []; $('qOff').hidden = !/could not find|does not exist|schema cache/i.test(e.message); }
+  drawQ();
+}
+function drawQ(){
+  const open = QS.filter(q=>q.open);
+  $('qBadge').textContent = open.length; $('qBadge').hidden = !open.length;
+  $('qTabs').innerHTML = `<button type="button" data-t="open" class="${qTab==='open'?'on':''}">답변 기다림 ${open.length}</button><button type="button" data-t="all" class="${qTab==='all'?'on':''}">전체 ${QS.length}</button>`;
+  const list = qTab === 'open' ? open : QS;
+  if(!list.length){ $('qList').innerHTML = `<p class="sum">${qTab==='open' ? '기다리는 질문이 없어요.' : '아직 질문이 없어요.'}</p>`; return; }
+  $('qList').innerHTML = list.map(q=>{
+    const b = bugInfo(q.pkg, q.bug);
+    const st = q.open ? '<span class="tag wait">답변 기다림</span>' : q.seen ? '<span class="tag yes">읽음</span>' : '<span class="tag new">아직 안 읽음</span>';
+    return `<div class="qi${q.open?'':' done'}" data-id="${q.id}">
+      <div class="qh"><b>${esc(q.name)}</b><small class="dim">${esc(q.login_id.toUpperCase())}</small>
+        <span>${q.pkg} · 문제 ${esc(b.no)}</span><span class="dim">${esc(b.prog)}</span>${st}
+        <span class="dim">${fmt(q.asked_at)}</span><a href="ABAP_${q.pkg}.html#${q.bug}" target="_blank">문제 보기 ↗</a></div>
+      ${q.body ? `<div class="qb">${esc(q.body)}</div>` : '<div class="qb empty">내용 없이 "이해가 안 돼요" 표시만 남겼어요.</div>'}
+      <textarea maxlength="2000" placeholder="답변을 적어 주세요. 친구 화면의 그 문제 아래에 보여요.">${esc(q.answer || '')}</textarea>
+      <div class="qa"><button type="button" class="pri" data-a="ans">${q.answer ? '답변 고치기' : '답변 보내기'}</button>${q.answered_at ? `<span class="dim" style="font-size:12px">답변 ${fmt(q.answered_at)}</span>` : ''}<span class="msg"></span></div>
+    </div>`;
+  }).join('');
+}
+$('qTabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; qTab=b.dataset.t; drawQ(); });
+$('qList').addEventListener('click', async e=>{
+  const b = e.target.closest('button[data-a="ans"]'); if(!b) return;
+  const box = b.closest('.qi'), id = +box.dataset.id, msg = box.querySelector('.msg');
+  const txt = box.querySelector('textarea').value.trim();
+  msg.className = 'msg';
+  if(!txt){ msg.textContent = '답변을 적어 주세요.'; return; }
+  b.disabled = true;
+  try{
+    await rpc('ss_admin_answer', {p_pw:PW, p_id:id, p_answer:txt});
+    const q = QS.find(x=>x.id===id); Object.assign(q, {answer:txt, answered_at:new Date().toISOString(), seen:false, open:false});
+    const u = users.find(x=>x.id===q.user_id); if(u && u.q_open) { u.q_open--; drawOverview(); }
+    drawQ();
+  }catch(err){ b.disabled = false; msg.textContent = '보내지 못했어요: ' + err.message; }
 });
 if(PW) enter();
 </script>

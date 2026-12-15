@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SAP 자습 · 진행 관리</title>
+<style>
+:root{--tx:#1f2430;--sub:#6b7280;--line:#e3e6ee;--acc:#6b4fa0;--acc-bg:#f1ecfa;--ok:#1e7d4f;--warn:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--tx);background:#f5f6fa}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header h1 a{color:inherit;text-decoration:none}
+header .sp{flex:1}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}
+input,button,select{font:inherit;font-size:14px}
+input{padding:6px 9px;border:1px solid var(--line);border-radius:6px}
+button{padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{font-size:12px;padding:3px 8px}
+button.danger{color:var(--warn)}
+.msg{font-size:13px;color:var(--warn);min-height:1.3em;margin-top:6px}.msg.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap;background:#fafbfd}
+tr.sel td{background:var(--acc-bg)}
+.nm b{font-size:15px}.nm small{color:var(--sub);margin-left:4px}
+.pk{min-width:92px}
+.bar{height:6px;background:#eceef3;border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--acc)}
+.pk.full .bar i{background:var(--ok)}
+.dim{color:var(--sub)}.late{color:var(--warn);font-weight:600}
+.tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;background:#eceef3;color:var(--sub)}
+.tag.yes{background:#e6f4ec;color:var(--ok)}
+.acts{white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.memo{white-space:pre-wrap;max-width:360px}
+.det td{font-size:13px}
+.sum{font-size:13px;color:var(--sub);margin:0 0 8px}
+#loginBox{max-width:360px;margin:60px auto}
+.dm{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px}
+.dm[hidden]{display:none}
+.dm-back{position:absolute;inset:0;background:rgba(20,24,34,.45)}
+.dm-box{position:relative;width:min(1000px,100%);max-height:calc(100vh - 80px);overflow-y:auto;margin:0;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.dm-head{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;background:#fff;padding:4px 0 8px;margin:-4px 0 6px;z-index:1}
+.dm-head h2{margin:0;flex:1}
+body.dm-open{overflow:hidden}
+</style>
+</head>
+<body>
+<header><h1><a href="index.html">SAP 자습</a> · 진행 관리</h1><span class="sp"></span>
+  <button id="refresh" hidden>새로고침</button><button id="logout" hidden>관리자 로그아웃</button></header>
+<main>
+  <form class="card" id="loginBox" autocomplete="off">
+    <h2>관리자 비밀번호</h2>
+    <div class="row"><input id="apw" type="password" autocomplete="off" style="flex:1"><button class="pri">들어가기</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>친구별 진행</h2>
+      <p class="sum" id="sum"></p>
+      <div style="overflow-x:auto"><table id="ov"></table></div>
+    </section>
+
+    <div class="dm" id="detail" hidden>
+    <div class="dm-back" data-close></div>
+    <section class="card dm-box" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <div class="dm-head"><h2 id="dTitle"></h2><button type="button" data-close>닫기</button></div>
+      <div id="dHm" style="margin-bottom:14px"></div>
+      <div class="tabs" id="dTabs"></div>
+      <p class="sum" id="dSum"></p>
+      <div style="overflow-x:auto"><table class="det" id="dTable"></table></div>
+    </section>
+    </div>
+
+    <form class="card" id="rangeForm" autocomplete="off">
+      <h2>반 번호로 아이디 한꺼번에 만들기</h2>
+      <div class="row">G<input id="rFrom" type="number" min="1" max="99" value="1" style="width:70px"> ~ G<input id="rTo" type="number" min="1" max="99" value="30" style="width:70px"><button class="pri">만들기</button></div>
+      <div class="msg" id="rangeMsg"></div>
+      <p class="sum" style="margin-top:8px">G01, G02 … 처럼 만들어요. 이미 있는 번호는 건너뛰어요. 친구들은 자기 번호로 로그인하고, 첫 로그인 때 비밀번호를 정해요. 이름은 처음엔 번호로 보이고, 친구가 마이페이지에서 바꿀 수 있어요.</p>
+    </form>
+
+    <form class="card" id="addForm" autocomplete="off">
+      <h2>아이디 하나 추가</h2>
+      <div class="row">
+        <input id="nId" placeholder="아이디 (로그인할 때 씀)" maxlength="20">
+        <input id="nName" placeholder="이름 (이 화면에 보임)" maxlength="20">
+        <button class="pri">추가</button>
+      </div>
+      <div class="msg" id="addMsg"></div>
+      <p class="sum" style="margin-top:8px">비밀번호는 친구가 첫 로그인 때 직접 정해요. 잊어버렸다고 하면 목록에서 <b>비밀번호 초기화</b>를 누르면, 다음 로그인 때 다시 정할 수 있어요.</p>
+    </form>
+  </div>
+</main>
+<script src="auth.js"></script>
+<script>
+const SB_URL = 'https://kxejoncultswixtxhzxs.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4ZWpvbmN1bHRzd2l4dHhoenhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNTMwNDUsImV4cCI6MjEwODYyOTA0NX0.snHt5p5hV2TbRrzel5QfY_97W_gNvT4bbGnIAcZK3QU';
+const META = {"01": {"title": "타입 & 변수 선언", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "Local Type과 Global Type", "kind": "활성화 오류"}, {"id": "b01_1", "no": "01-1", "prog": "변수 선언 예제", "kind": "활성화 오류"}, {"id": "b01_2", "no": "01-2", "prog": "변수 선언 예제", "kind": "활성화 오류"}, {"id": "b01_3", "no": "01-3", "prog": "변수 선언 예제", "kind": "활성화 오류"}, {"id": "b02_1", "no": "02-1", "prog": "Structure 변수 연습", "kind": "실행 결과"}, {"id": "b02_2", "no": "02-2", "prog": "Structure 변수 연습", "kind": "실행 결과"}, {"id": "b02_3", "no": "02-3", "prog": "Structure 변수 연습", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "Structure와 Internal Table", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "Structure와 Internal Table", "kind": "실행 결과"}, {"id": "b04_1", "no": "04-1", "prog": "Header Line 있는 Internal Table", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "Internal Table 문법 연습", "kind": "실행 결과"}, {"id": "b05_2", "no": "05-2", "prog": "Internal Table 문법 연습", "kind": "실행 결과"}, {"id": "b05_3", "no": "05-3", "prog": "Internal Table 문법 연습", "kind": "실행 결과"}, {"id": "b06_1", "no": "06-1", "prog": "TABLES와 같은 이름의 변수", "kind": "활성화 오류"}, {"id": "b06_2", "no": "06-2", "prog": "TABLES와 같은 이름의 변수", "kind": "활성화 오류"}, {"id": "b07_1", "no": "07-1", "prog": "Type Group, 체크박스, 이벤트", "kind": "실행 결과"}, {"id": "b08_1", "no": "08-1", "prog": "금액과 통화", "kind": "실행 결과"}, {"id": "b08_2", "no": "08-2", "prog": "금액과 통화", "kind": "실행 결과"}, {"id": "b09_1", "no": "09-1", "prog": "날짜 계산", "kind": "실행 결과"}, {"id": "b10_1", "no": "10-1", "prog": "Structure를 문자열처럼 쓰기", "kind": "활성화 오류"}, {"id": "b11_1", "no": "11-1", "prog": "Standard/Sorted, 라디오 버튼, PERFORM", "kind": "실행 결과"}, {"id": "b11_2", "no": "11-2", "prog": "Standard/Sorted, 라디오 버튼, PERFORM", "kind": "실행 결과"}], "locs": {"DECL": "선언부 (DATA·TYPES·TABLES·CONSTANTS)", "VAL": "값 넣는·지우는 줄 (=·CLEAR)", "OUT": "출력 (WRITE)", "ITAB": "Internal Table (APPEND·INSERT·READ·MODIFY·LOOP)", "COND": "조건문 (IF·CASE)", "EVT": "이벤트·PERFORM", "SEL": "SELECT (DB 조회)"}}, "02": {"title": "기본 문법", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "입력받고 출력하기", "kind": "활성화 오류"}, {"id": "b00_2", "no": "00-2", "prog": "입력받고 출력하기", "kind": "실행 결과"}, {"id": "b00_3", "no": "00-3", "prog": "입력받고 출력하기", "kind": "실행 결과"}, {"id": "b01_1", "no": "01-1", "prog": "IF 조건문", "kind": "실행 결과"}, {"id": "b01_2", "no": "01-2", "prog": "IF 조건문", "kind": "활성화 오류"}, {"id": "b01_3", "no": "01-3", "prog": "IF 조건문", "kind": "실행 결과"}, {"id": "b02_1", "no": "02-1", "prog": "CASE 조건문 (라디오 버튼)", "kind": "실행 결과"}, {"id": "b02_2", "no": "02-2", "prog": "CASE 조건문 (라디오 버튼)", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "CASE 조건문 (문자열)", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "CASE 조건문 (문자열)", "kind": "실행 결과"}, {"id": "b04_1", "no": "04-1", "prog": "DO n TIMES 반복문 (구구단)", "kind": "실행 결과"}, {"id": "b04_2", "no": "04-2", "prog": "DO n TIMES 반복문 (구구단)", "kind": "실행 결과"}, {"id": "b04_3", "no": "04-3", "prog": "DO n TIMES 반복문 (구구단)", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "DO 반복문 (출력 위치 지정)", "kind": "실행 결과"}, {"id": "b05_2", "no": "05-2", "prog": "DO 반복문 (출력 위치 지정)", "kind": "실행 결과"}, {"id": "b06_1", "no": "06-1", "prog": "DO 반복문 + EXIT", "kind": "실행 결과"}, {"id": "b07_1", "no": "07-1", "prog": "WHILE 반복문", "kind": "실행 결과"}, {"id": "b07_2", "no": "07-2", "prog": "WHILE 반복문", "kind": "활성화 오류"}, {"id": "b08_1", "no": "08-1", "prog": "CHECK", "kind": "실행 결과"}, {"id": "b08_2", "no": "08-2", "prog": "CHECK", "kind": "실행 결과"}, {"id": "b09_1", "no": "09-1", "prog": "EXIT", "kind": "실행 결과"}, {"id": "b09_2", "no": "09-2", "prog": "EXIT", "kind": "실행 결과"}, {"id": "b10_1", "no": "10-1", "prog": "EXIT · CHECK · CONTINUE · RETURN 비교", "kind": "실행 결과"}, {"id": "b10_2", "no": "10-2", "prog": "EXIT · CHECK · CONTINUE · RETURN 비교", "kind": "실행 결과"}], "locs": {"DECL": "선언부", "CALC": "값 넣기·계산 (=·MOVE·ADD)", "OUT": "출력 (WRITE·NEW-LINE)", "COND": "조건문 (IF·CASE)", "LOOP": "반복문 (DO·WHILE·LOOP)", "FLOW": "흐름 제어 (EXIT·CHECK·CONTINUE)", "FORM": "FORM·PERFORM"}}, "03": {"title": "Selection Screen", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "PARAMETERS와 SELECT-OPTIONS", "kind": "활성화 오류"}, {"id": "b01_1", "no": "01-1", "prog": "체크박스와 라디오 버튼", "kind": "실행 결과"}, {"id": "b01_2", "no": "01-2", "prog": "체크박스와 라디오 버튼", "kind": "활성화 오류"}, {"id": "b02_1", "no": "02-1", "prog": "Selection Screen Block", "kind": "활성화 오류"}, {"id": "b02_2", "no": "02-2", "prog": "Selection Screen Block", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "Pushbutton", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "Pushbutton", "kind": "활성화 오류"}, {"id": "b04_1", "no": "04-1", "prog": "User Command와 화면 이벤트", "kind": "실행 결과"}, {"id": "b04_2", "no": "04-2", "prog": "User Command와 화면 이벤트", "kind": "실행 결과"}, {"id": "b04_3", "no": "04-3", "prog": "User Command와 화면 이벤트", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "Selection Screen Line과 위치", "kind": "활성화 오류"}, {"id": "b05_2", "no": "05-2", "prog": "Selection Screen Line과 위치", "kind": "실행 결과"}, {"id": "b05_3", "no": "05-3", "prog": "Selection Screen Line과 위치", "kind": "실행 결과"}, {"id": "b06_1", "no": "06-1", "prog": "선택 화면 여러 개", "kind": "실행 결과"}, {"id": "b06_2", "no": "06-2", "prog": "선택 화면 여러 개", "kind": "실행 결과"}, {"id": "b07_1", "no": "07-1", "prog": "Tabstrip", "kind": "실행 결과"}, {"id": "b07_2", "no": "07-2", "prog": "Tabstrip", "kind": "실행 결과"}, {"id": "b08_1", "no": "08-1", "prog": "입력값 점검 (Domain 고정값)", "kind": "실행 결과"}, {"id": "b09_1", "no": "09-1", "prog": "입력값 점검 (AT SELECTION-SCREEN ON)", "kind": "실행 결과"}, {"id": "b09_2", "no": "09-2", "prog": "입력값 점검 (AT SELECTION-SCREEN ON)", "kind": "실행 결과"}, {"id": "b10_1", "no": "10-1", "prog": "입력값 점검 (라디오 버튼 그룹)", "kind": "실행 결과"}, {"id": "b10_2", "no": "10-2", "prog": "입력값 점검 (라디오 버튼 그룹)", "kind": "실행 결과"}], "locs": {"SCR": "선택 화면 선언 (PARAMETERS·SELECT-OPTIONS·BLOCK·LINE)", "DECL": "선언부 (TABLES·DATA)", "EVT": "이벤트 (INITIALIZATION·AT SELECTION-SCREEN·START-OF-SELECTION)", "COND": "조건문 (IF·CASE·CHECK)", "FORM": "FORM·PERFORM", "MSG": "MESSAGE"}}, "04": {"title": "Screen (Module Pool)", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "Simple Screen Element", "kind": "실행 결과"}, {"id": "b00_2", "no": "00-2", "prog": "Simple Screen Element", "kind": "실행 결과"}, {"id": "b00_3", "no": "00-3", "prog": "Simple Screen Element", "kind": "활성화 오류"}, {"id": "b00_4", "no": "00-4", "prog": "Simple Screen Element", "kind": "실행 결과"}, {"id": "b01_1", "no": "01-1", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_2", "no": "01-2", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_3", "no": "01-3", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_4", "no": "01-4", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_5", "no": "01-5", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b02_1", "no": "02-1", "prog": "Subscreen", "kind": "실행 결과"}, {"id": "b02_2", "no": "02-2", "prog": "Subscreen", "kind": "실행 결과"}, {"id": "b02_3", "no": "02-3", "prog": "Subscreen", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "Radio Button", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "Radio Button", "kind": "실행 결과"}, {"id": "b04_1", "no": "04-1", "prog": "Screen 이동 (SET SCREEN / CALL SCREEN)", "kind": "실행 결과"}, {"id": "b04_2", "no": "04-2", "prog": "Screen 이동 (SET SCREEN / CALL SCREEN)", "kind": "실행 결과"}, {"id": "b04_3", "no": "04-3", "prog": "Screen 이동 (SET SCREEN / CALL SCREEN)", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "계산기", "kind": "실행 결과"}, {"id": "b05_2", "no": "05-2", "prog": "계산기", "kind": "실행 결과"}, {"id": "b05_3", "no": "05-3", "prog": "계산기", "kind": "실행 결과"}], "locs": {"TOP": "TOP 선언", "PBO": "PBO 모듈", "PAI": "PAI 모듈", "FORM": "FORM", "FLOW": "Flow Logic"}}};
+const TYPES = {"MISS": "문장이 빠짐", "ORDER": "순서·위치가 바뀜", "VALUE": "값·변수를 잘못 씀", "COND": "조건·비교가 틀림", "TYPO": "글자가 틀림 (오타·대소문자)", "TYPE": "선언·타입이 잘못됨"};
+const PKGS = Object.keys(META);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn, args){
+  const r = await fetch(SB_URL+'/rest/v1/rpc/'+fn, {method:'POST',
+    headers:{apikey:SB_KEY, Authorization:'Bearer '+SB_KEY, 'Content-Type':'application/json'}, body:JSON.stringify(args)});
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j && j.message) || ('HTTP '+r.status));
+  return j;
+}
+const ss = { get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}, del(k){try{sessionStorage.removeItem(k)}catch(e){}} };
+let PW = ss.get('ss_admin_pw') || '';
+let users = [], selUser = null, selPkg = PKGS[0];
+
+function ago(t){
+  if(!t) return {txt:'기록 없음', late:true};
+  const d = (Date.now() - new Date(t).getTime()) / 1000;
+  const late = d > 2*86400;   // 이틀 넘게 안 하면 빨간색
+  const txt = d < 60 ? '방금' : d < 3600 ? Math.floor(d/60)+'분 전' : d < 86400 ? Math.floor(d/3600)+'시간 전' : Math.floor(d/86400)+'일 전';
+  return {txt, late};
+}
+const fmt = t => t ? new Date(t).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+
+async function enter(){
+  try{ users = await rpc('ss_admin_overview', {p_pw: PW}); }
+  catch(e){
+    if(/BAD_ADMIN/.test(e.message)){ ss.del('ss_admin_pw'); PW=''; $('loginMsg').textContent='비밀번호가 맞지 않아요.'; }
+    else $('loginMsg').textContent='서버에 연결하지 못했어요.';
+    $('loginBox').hidden=false; $('app').hidden=true; return false;
+  }
+  ss.set('ss_admin_pw', PW);
+  $('loginBox').hidden=true; $('app').hidden=false; $('logout').hidden=false; $('refresh').hidden=false;
+  drawOverview();
+  if(selUser && users.some(u=>u.id===selUser) && !$('detail').hidden) showDetail(selUser); else if(!users.some(u=>u.id===selUser)) { selUser=null; closeDetail(); }
+  return true;
+}
+
+function drawOverview(){
+  const totals = Object.fromEntries(PKGS.map(p=>[p, META[p].bugs.length]));
+  const head = '<tr><th>이름</th><th>비밀번호</th>' + PKGS.map(p=>`<th>${p}. ${esc(META[p].title)}</th>`).join('') + '<th>추리 성공</th><th>마지막 활동</th><th></th></tr>';
+  const rows = users.map(u=>{
+    const a = ago(u.last_seen);
+    let hit = 0;
+    const cells = PKGS.map(p=>{
+      const x = u.pkgs[p] || {solved:0, hit:0}; hit += x.hit;
+      const pct = Math.round(x.solved*100/totals[p]);
+      return `<td class="pk${x.solved===totals[p]?' full':''}">${x.solved} / ${totals[p]}<div class="bar"><i style="width:${pct}%"></i></div></td>`;
+    }).join('');
+    return `<tr data-id="${u.id}" class="${u.id===selUser?'sel':''}">
+      <td class="nm"><b>${esc(u.name)}</b><small>${esc(u.login_id.toUpperCase())}</small></td>
+      <td>${u.pw_set ? '<span class="tag yes">정함</span>' : '<span class="tag">아직</span>'}</td>
+      ${cells}<td>${hit}</td>
+      <td class="${a.late?'late':''}">${a.txt}</td>
+      <td class="acts"><button class="sm" data-act="detail">상세</button> <button class="sm" data-act="reset">비밀번호 초기화</button> <button class="sm danger" data-act="del">삭제</button></td></tr>`;
+  }).join('');
+  $('ov').innerHTML = head + (rows || `<tr><td colspan="${PKGS.length+5}" class="dim">아직 아이디가 없어요. 아래에서 추가해 주세요.</td></tr>`);
+  const late = users.filter(u=>ago(u.last_seen).late).length;
+  $('sum').textContent = `${users.length}명` + (late ? ` · 이틀 넘게 안 한 사람 ${late}명 (빨간색)` : '');
+}
+
+$('ov').addEventListener('click', async e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const id = +b.closest('tr').dataset.id, u = users.find(x=>x.id===id);
+  if(b.dataset.act==='detail'){ selUser=id; drawOverview(); await showDetail(id); openDetail(); }
+  if(b.dataset.act==='reset'){
+    if(!confirm(`${u.name} 님의 비밀번호를 초기화할까요?\n다른 기기의 로그인도 풀리고, 다음 로그인 때 새로 정해요.`)) return;
+    await rpc('ss_admin_reset_pw', {p_pw:PW, p_user:id}); await enter();
+  }
+  if(b.dataset.act==='del'){
+    if(!confirm(`${u.name} 님(${u.login_id})을 삭제할까요?\n진행 기록도 모두 지워지고 되돌릴 수 없어요.`)) return;
+    await rpc('ss_admin_delete_user', {p_pw:PW, p_user:id}); if(selUser===id) selUser=null; await enter();
+  }
+});
+
+// 상세: 서버에서는 열 때 한 번만 받고, 패키지 탭은 받아 둔 기록으로 바로 그린다
+let dCache = null;   // {id, by}
+async function showDetail(id){
+  const [rows, days] = await Promise.all([rpc('ss_admin_detail', {p_pw:PW, p_user:id}), rpc('ss_admin_days', {p_pw:PW, p_user:id})]);
+  const by = {}; rows.forEach(r=>{ (by[r.pkg] = by[r.pkg] || {})[r.bug] = r; });
+  dCache = {id, by};
+  SS.heatmap($('dHm'), days, 26);
+  renderDetail();
+}
+function renderDetail(){
+  const id = dCache.id, by = dCache.by;
+  const u = users.find(x=>x.id===id);
+  $('dTitle').textContent = `${u.name} 님 상세`;
+  $('dTabs').innerHTML = PKGS.map(p=>`<button type="button" data-p="${p}" class="${p===selPkg?'on':''}">${p}. ${esc(META[p].title)}</button>`).join('');
+  $('dTabs').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; selPkg=b.dataset.p; renderDetail(); };
+  const m = META[selPkg], got = by[selPkg] || {};
+  const n = m.bugs.filter(b=>got[b.id] && got[b.id].solved).length;
+  const h = m.bugs.filter(b=>got[b.id] && got[b.id].hit).length;
+  $('dSum').textContent = `풀었음 ${n} / ${m.bugs.length} · 추리 성공 ${h}`;
+  const pickTxt = p => { if(!p) return ''; const [l,t] = p.split('|'); return [m.locs[l], TYPES[t]].filter(Boolean).map(esc).join(' / '); };
+  let last = '';
+  $('dTable').innerHTML = '<tr><th>문제</th><th>풀었음</th><th>추리해 보기</th><th>메모</th><th>마지막 수정</th></tr>' + m.bugs.map(b=>{
+    const r = got[b.id];
+    const grp = b.prog !== last ? `<tr><td colspan="5" style="background:#fafbfd;font-weight:600">${esc(b.no.split('-')[0])}. ${esc(b.prog)}</td></tr>` : '';
+    last = b.prog;
+    if(!r) return grp + `<tr><td>${b.no} <span class="dim">${b.kind}</span></td><td class="dim">-</td><td></td><td></td><td></td></tr>`;
+    return grp + `<tr><td>${b.no} <span class="dim">${b.kind}</span></td>
+      <td>${r.solved ? '✓ '+fmt(r.solved_at) : '<span class="dim">-</span>'}</td>
+      <td>${r.hit ? '🎯 ' : ''}${pickTxt(r.pick)}</td>
+      <td class="memo">${esc(r.memo)}</td>
+      <td class="dim">${fmt(r.updated_at)}</td></tr>`;
+  }).join('');
+}
+
+function openDetail(){ $('detail').hidden=false; document.body.classList.add('dm-open'); }
+function closeDetail(){ $('detail').hidden=true; document.body.classList.remove('dm-open'); selUser=null; drawOverview(); }
+$('detail').querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click', closeDetail));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('detail').hidden) closeDetail(); });
+$('loginBox').addEventListener('submit', async e=>{ e.preventDefault(); PW=$('apw').value; $('loginMsg').textContent=''; await enter(); });
+$('logout').addEventListener('click', ()=>{ ss.del('ss_admin_pw'); location.reload(); });
+$('refresh').addEventListener('click', enter);
+$('addForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id=$('nId').value.trim(), nm=$('nName').value.trim(), msg=$('addMsg');
+  msg.className='msg';
+  if(!id || !nm){ msg.textContent='아이디와 이름을 둘 다 넣어 주세요.'; return; }
+  try{
+    await rpc('ss_admin_add_user', {p_pw:PW, p_login_id:id, p_name:nm});
+    msg.className='msg ok'; msg.textContent=`${nm} 님(${id.toLowerCase()}) 아이디를 만들었어요. 이 아이디를 알려 주면 첫 로그인 때 비밀번호를 정해요.`;
+    $('nId').value=''; $('nName').value=''; await enter();
+  }catch(err){ msg.textContent = /duplicate|unique/i.test(err.message) ? '이미 있는 아이디예요.' : '추가하지 못했어요: '+err.message; }
+});
+$('rangeForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const a=+$('rFrom').value, b=+$('rTo').value, msg=$('rangeMsg');
+  msg.className='msg';
+  if(!(a>=1 && b<=99 && a<=b)){ msg.textContent='1 ~ 99 사이로, 앞 번호가 더 작게 넣어 주세요.'; return; }
+  try{
+    const n = await rpc('ss_admin_add_range', {p_pw:PW, p_from:a, p_to:b});
+    msg.className='msg ok'; msg.textContent=`G${String(a).padStart(2,'0')} ~ G${String(b).padStart(2,'0')} 중 새로 ${n}개를 만들었어요.`;
+    await enter();
+  }catch(err){ msg.textContent='만들지 못했어요: '+err.message; }
+});
+if(PW) enter();
+</script>
+</body>
+</html>

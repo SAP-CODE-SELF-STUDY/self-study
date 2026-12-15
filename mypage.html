@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP 자습 · 마이페이지</title>
+<style>
+:root{--tx:#1c2230;--sub:#5f6878;--line:#e4e7ef;--acc:#6b4fa0;--acc-bg:#f1ecfa;--ok:#1e7d4f;--blue:#2f5fd0}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:var(--tx);font:15px/1.65 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top{padding:10px 20px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:16px;margin:0;flex:1}.top h1 a{color:var(--blue);text-decoration:none;font-weight:800}
+.wrap{display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:32px;padding-right:24px}
+main{max-width:880px;width:100%;margin:0 auto;padding:24px 0 80px}
+.side{position:sticky;top:51px;height:calc(100vh - 51px);background:#fff;border-right:1px solid var(--line)}
+.side-in{height:100%;overflow-y:auto;padding:24px 14px 40px 16px;scrollbar-width:none}
+.side-in::-webkit-scrollbar{display:none}
+.side .st{font-size:13px;font-weight:700;margin:0 0 8px 8px}
+.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--tx);text-decoration:none;font-size:14px}
+.side a:hover{background:#f1f2f6}
+.side a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.side a.sub{display:flex;gap:6px;padding:3px 8px 3px 22px;font-size:13px;color:var(--sub)}
+.side a.sub span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side a.sub small{flex:none;font-size:12px}
+.side a.sub.cur{color:var(--acc);font-weight:600}
+.side .sep{border-top:1px solid var(--line);margin:12px 8px}
+.side a.out{font-size:13px;color:var(--sub)}
+section.card{scroll-margin-top:70px}
+@media (max-width:899px){.wrap{display:block;padding:0 12px}.side{display:none!important}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:20px}
+.card h2{font-size:16px;margin:0 0 14px}
+.who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.who b{font-size:22px}.who span{color:var(--sub)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:13px;color:var(--sub)}
+.stat small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.week{display:flex;gap:6px;margin:-4px 0 16px;flex-wrap:wrap}
+.week i{font-style:normal;font-size:12px;width:44px;text-align:center;padding:6px 0;border-radius:8px;background:#f1f2f6;color:var(--sub)}
+.week i.on{background:var(--acc);color:#fff;font-weight:600}
+.week i.today{outline:2px solid #cbbde6}
+.week i.off{background:transparent;color:#b5bac4}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pg a{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:inherit;text-decoration:none}
+.pg a:hover{border-color:var(--acc)}
+.pg .t{font-size:14px}.pg .n{float:right;font-size:13px;color:var(--sub)}
+.bar{height:6px;background:#eceef3;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+.full .bar i{background:var(--ok)}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sum{font-size:13px;color:var(--sub);margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--sub);font-weight:600;background:#fafbfd;white-space:nowrap}
+td.g{background:#fafbfd;font-weight:600}
+td a{color:var(--blue);text-decoration:none}
+.dim{color:var(--sub)}
+.memo{white-space:pre-wrap;max-width:320px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:220px}
+.row button,.off button{font:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.msg{font-size:13px;min-height:1.3em;margin-top:6px;color:#c0392b}.msg.ok{color:var(--ok)}
+.off{text-align:center;padding:50px 20px;color:var(--sub)}
+[hidden]{display:none!important}
+@media (max-width:700px){.stats{grid-template-columns:1fr 1fr}.card{padding:18px 16px}.memo{max-width:180px}}
+</style>
+</head>
+<body>
+<header><div class="top"><h1><a href="index.html">SAP 자습</a> · 마이페이지</h1><button class="login" id="loginBtn" type="button">로그인</button></div></header>
+<div class="wrap">
+<aside class="side" id="side" hidden>
+  <div class="side-in">
+    <div class="st">마이페이지</div>
+    <a href="#s-sum" data-s="s-sum">출석·요약</a>
+    <a href="#s-pkg" data-s="s-pkg">패키지별 진행</a>
+    <a href="#s-rec" data-s="s-rec">문제별 기록</a>
+    <div id="sidePk"></div>
+    <a href="#s-me" data-s="s-me">내 정보</a>
+    <div class="sep"></div>
+    <a class="out" href="index.html">메인으로</a>
+  </div>
+</aside>
+<main>
+  <section class="card off" id="off" hidden>
+    <p>로그인하면 내 출석과 진행률을 볼 수 있어요.</p>
+    <button type="button" id="offLogin">로그인</button>
+  </section>
+
+  <div id="on" hidden>
+    <section class="card" id="s-sum">
+      <div class="who"><b id="myName"></b><span id="myId"></span></div>
+      <div class="stats">
+        <div class="stat"><span>출석률</span><b id="sRate">-</b><small id="sRateSub"></small></div>
+        <div class="stat"><span>이번 주</span><b id="sWeek">-</b><small>월~금 중 공부한 날</small></div>
+        <div class="stat"><span>연속</span><b id="sStreak">-</b><small>하루라도 빠지면 다시 1일부터</small></div>
+        <div class="stat"><span>푼 문제</span><b id="sSolved">-</b><small id="sHit"></small></div>
+      </div>
+      <div class="week" id="week"></div>
+      <div id="hm"></div>
+    </section>
+
+    <section class="card" id="s-pkg">
+      <h2>패키지별 진행</h2>
+      <div class="pg" id="pg"></div>
+    </section>
+
+    <section class="card" id="s-rec">
+      <h2>문제별 기록</h2>
+      <div class="tabs" id="tabs"></div>
+      <p class="sum" id="dSum"></p>
+      <div style="overflow-x:auto"><table id="dTable"></table></div>
+    </section>
+
+    <section class="card" id="s-me">
+      <h2>내 정보</h2>
+      <div class="row"><input id="nm" maxlength="20" placeholder="이름"><button type="button" id="nmSave">이름 저장</button></div>
+      <div class="msg" id="nmMsg"></div>
+      <p class="sum" style="margin-top:6px">이름은 진행 관리 화면에 보여요. 비밀번호를 잊어버리면 관리자에게 초기화를 부탁하세요.</p>
+    </section>
+  </div>
+</main>
+</div>
+<script src="auth.js"></script>
+<script>
+const META = {"01": {"title": "타입 & 변수 선언", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "Local Type과 Global Type", "kind": "활성화 오류"}, {"id": "b01_1", "no": "01-1", "prog": "변수 선언 예제", "kind": "활성화 오류"}, {"id": "b01_2", "no": "01-2", "prog": "변수 선언 예제", "kind": "활성화 오류"}, {"id": "b01_3", "no": "01-3", "prog": "변수 선언 예제", "kind": "활성화 오류"}, {"id": "b02_1", "no": "02-1", "prog": "Structure 변수 연습", "kind": "실행 결과"}, {"id": "b02_2", "no": "02-2", "prog": "Structure 변수 연습", "kind": "실행 결과"}, {"id": "b02_3", "no": "02-3", "prog": "Structure 변수 연습", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "Structure와 Internal Table", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "Structure와 Internal Table", "kind": "실행 결과"}, {"id": "b04_1", "no": "04-1", "prog": "Header Line 있는 Internal Table", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "Internal Table 문법 연습", "kind": "실행 결과"}, {"id": "b05_2", "no": "05-2", "prog": "Internal Table 문법 연습", "kind": "실행 결과"}, {"id": "b05_3", "no": "05-3", "prog": "Internal Table 문법 연습", "kind": "실행 결과"}, {"id": "b06_1", "no": "06-1", "prog": "TABLES와 같은 이름의 변수", "kind": "활성화 오류"}, {"id": "b06_2", "no": "06-2", "prog": "TABLES와 같은 이름의 변수", "kind": "활성화 오류"}, {"id": "b07_1", "no": "07-1", "prog": "Type Group, 체크박스, 이벤트", "kind": "실행 결과"}, {"id": "b08_1", "no": "08-1", "prog": "금액과 통화", "kind": "실행 결과"}, {"id": "b08_2", "no": "08-2", "prog": "금액과 통화", "kind": "실행 결과"}, {"id": "b09_1", "no": "09-1", "prog": "날짜 계산", "kind": "실행 결과"}, {"id": "b10_1", "no": "10-1", "prog": "Structure를 문자열처럼 쓰기", "kind": "활성화 오류"}, {"id": "b11_1", "no": "11-1", "prog": "Standard/Sorted, 라디오 버튼, PERFORM", "kind": "실행 결과"}, {"id": "b11_2", "no": "11-2", "prog": "Standard/Sorted, 라디오 버튼, PERFORM", "kind": "실행 결과"}], "locs": {"DECL": "선언부 (DATA·TYPES·TABLES·CONSTANTS)", "VAL": "값 넣는·지우는 줄 (=·CLEAR)", "OUT": "출력 (WRITE)", "ITAB": "Internal Table (APPEND·INSERT·READ·MODIFY·LOOP)", "COND": "조건문 (IF·CASE)", "EVT": "이벤트·PERFORM", "SEL": "SELECT (DB 조회)"}}, "02": {"title": "기본 문법", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "입력받고 출력하기", "kind": "활성화 오류"}, {"id": "b00_2", "no": "00-2", "prog": "입력받고 출력하기", "kind": "실행 결과"}, {"id": "b00_3", "no": "00-3", "prog": "입력받고 출력하기", "kind": "실행 결과"}, {"id": "b01_1", "no": "01-1", "prog": "IF 조건문", "kind": "실행 결과"}, {"id": "b01_2", "no": "01-2", "prog": "IF 조건문", "kind": "활성화 오류"}, {"id": "b01_3", "no": "01-3", "prog": "IF 조건문", "kind": "실행 결과"}, {"id": "b02_1", "no": "02-1", "prog": "CASE 조건문 (라디오 버튼)", "kind": "실행 결과"}, {"id": "b02_2", "no": "02-2", "prog": "CASE 조건문 (라디오 버튼)", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "CASE 조건문 (문자열)", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "CASE 조건문 (문자열)", "kind": "실행 결과"}, {"id": "b04_1", "no": "04-1", "prog": "DO n TIMES 반복문 (구구단)", "kind": "실행 결과"}, {"id": "b04_2", "no": "04-2", "prog": "DO n TIMES 반복문 (구구단)", "kind": "실행 결과"}, {"id": "b04_3", "no": "04-3", "prog": "DO n TIMES 반복문 (구구단)", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "DO 반복문 (출력 위치 지정)", "kind": "실행 결과"}, {"id": "b05_2", "no": "05-2", "prog": "DO 반복문 (출력 위치 지정)", "kind": "실행 결과"}, {"id": "b06_1", "no": "06-1", "prog": "DO 반복문 + EXIT", "kind": "실행 결과"}, {"id": "b07_1", "no": "07-1", "prog": "WHILE 반복문", "kind": "실행 결과"}, {"id": "b07_2", "no": "07-2", "prog": "WHILE 반복문", "kind": "활성화 오류"}, {"id": "b08_1", "no": "08-1", "prog": "CHECK", "kind": "실행 결과"}, {"id": "b08_2", "no": "08-2", "prog": "CHECK", "kind": "실행 결과"}, {"id": "b09_1", "no": "09-1", "prog": "EXIT", "kind": "실행 결과"}, {"id": "b09_2", "no": "09-2", "prog": "EXIT", "kind": "실행 결과"}, {"id": "b10_1", "no": "10-1", "prog": "EXIT · CHECK · CONTINUE · RETURN 비교", "kind": "실행 결과"}, {"id": "b10_2", "no": "10-2", "prog": "EXIT · CHECK · CONTINUE · RETURN 비교", "kind": "실행 결과"}], "locs": {"DECL": "선언부", "CALC": "값 넣기·계산 (=·MOVE·ADD)", "OUT": "출력 (WRITE·NEW-LINE)", "COND": "조건문 (IF·CASE)", "LOOP": "반복문 (DO·WHILE·LOOP)", "FLOW": "흐름 제어 (EXIT·CHECK·CONTINUE)", "FORM": "FORM·PERFORM"}}, "03": {"title": "Selection Screen", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "PARAMETERS와 SELECT-OPTIONS", "kind": "활성화 오류"}, {"id": "b01_1", "no": "01-1", "prog": "체크박스와 라디오 버튼", "kind": "실행 결과"}, {"id": "b01_2", "no": "01-2", "prog": "체크박스와 라디오 버튼", "kind": "활성화 오류"}, {"id": "b02_1", "no": "02-1", "prog": "Selection Screen Block", "kind": "활성화 오류"}, {"id": "b02_2", "no": "02-2", "prog": "Selection Screen Block", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "Pushbutton", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "Pushbutton", "kind": "활성화 오류"}, {"id": "b04_1", "no": "04-1", "prog": "User Command와 화면 이벤트", "kind": "실행 결과"}, {"id": "b04_2", "no": "04-2", "prog": "User Command와 화면 이벤트", "kind": "실행 결과"}, {"id": "b04_3", "no": "04-3", "prog": "User Command와 화면 이벤트", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "Selection Screen Line과 위치", "kind": "활성화 오류"}, {"id": "b05_2", "no": "05-2", "prog": "Selection Screen Line과 위치", "kind": "실행 결과"}, {"id": "b05_3", "no": "05-3", "prog": "Selection Screen Line과 위치", "kind": "실행 결과"}, {"id": "b06_1", "no": "06-1", "prog": "선택 화면 여러 개", "kind": "실행 결과"}, {"id": "b06_2", "no": "06-2", "prog": "선택 화면 여러 개", "kind": "실행 결과"}, {"id": "b07_1", "no": "07-1", "prog": "Tabstrip", "kind": "실행 결과"}, {"id": "b07_2", "no": "07-2", "prog": "Tabstrip", "kind": "실행 결과"}, {"id": "b08_1", "no": "08-1", "prog": "입력값 점검 (Domain 고정값)", "kind": "실행 결과"}, {"id": "b09_1", "no": "09-1", "prog": "입력값 점검 (AT SELECTION-SCREEN ON)", "kind": "실행 결과"}, {"id": "b09_2", "no": "09-2", "prog": "입력값 점검 (AT SELECTION-SCREEN ON)", "kind": "실행 결과"}, {"id": "b10_1", "no": "10-1", "prog": "입력값 점검 (라디오 버튼 그룹)", "kind": "실행 결과"}, {"id": "b10_2", "no": "10-2", "prog": "입력값 점검 (라디오 버튼 그룹)", "kind": "실행 결과"}], "locs": {"SCR": "선택 화면 선언 (PARAMETERS·SELECT-OPTIONS·BLOCK·LINE)", "DECL": "선언부 (TABLES·DATA)", "EVT": "이벤트 (INITIALIZATION·AT SELECTION-SCREEN·START-OF-SELECTION)", "COND": "조건문 (IF·CASE·CHECK)", "FORM": "FORM·PERFORM", "MSG": "MESSAGE"}}, "04": {"title": "Screen (Module Pool)", "bugs": [{"id": "b00_1", "no": "00-1", "prog": "Simple Screen Element", "kind": "실행 결과"}, {"id": "b00_2", "no": "00-2", "prog": "Simple Screen Element", "kind": "실행 결과"}, {"id": "b00_3", "no": "00-3", "prog": "Simple Screen Element", "kind": "활성화 오류"}, {"id": "b00_4", "no": "00-4", "prog": "Simple Screen Element", "kind": "실행 결과"}, {"id": "b01_1", "no": "01-1", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_2", "no": "01-2", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_3", "no": "01-3", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_4", "no": "01-4", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b01_5", "no": "01-5", "prog": "Modify Screen (토글 버튼)", "kind": "실행 결과"}, {"id": "b02_1", "no": "02-1", "prog": "Subscreen", "kind": "실행 결과"}, {"id": "b02_2", "no": "02-2", "prog": "Subscreen", "kind": "실행 결과"}, {"id": "b02_3", "no": "02-3", "prog": "Subscreen", "kind": "실행 결과"}, {"id": "b03_1", "no": "03-1", "prog": "Radio Button", "kind": "실행 결과"}, {"id": "b03_2", "no": "03-2", "prog": "Radio Button", "kind": "실행 결과"}, {"id": "b04_1", "no": "04-1", "prog": "Screen 이동 (SET SCREEN / CALL SCREEN)", "kind": "실행 결과"}, {"id": "b04_2", "no": "04-2", "prog": "Screen 이동 (SET SCREEN / CALL SCREEN)", "kind": "실행 결과"}, {"id": "b04_3", "no": "04-3", "prog": "Screen 이동 (SET SCREEN / CALL SCREEN)", "kind": "실행 결과"}, {"id": "b05_1", "no": "05-1", "prog": "계산기", "kind": "실행 결과"}, {"id": "b05_2", "no": "05-2", "prog": "계산기", "kind": "실행 결과"}, {"id": "b05_3", "no": "05-3", "prog": "계산기", "kind": "실행 결과"}], "locs": {"TOP": "TOP 선언", "PBO": "PBO 모듈", "PAI": "PAI 모듈", "FORM": "FORM", "FLOW": "Flow Logic"}}};
+const TYPES = {"MISS": "문장이 빠짐", "ORDER": "순서·위치가 바뀜", "VALUE": "값·변수를 잘못 씀", "COND": "조건·비교가 틀림", "TYPO": "글자가 틀림 (오타·대소문자)", "TYPE": "선언·타입이 잘못됨"};
+const PKGS = Object.keys(META);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => t ? new Date(t).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+const pad = n => String(n).padStart(2,'0');
+const key = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let by = {}, selPkg = PKGS[0];
+
+// 출석: 공부한 날 = 그날 문제를 하나라도 건드린 날. 출석률은 첫 기록일부터 오늘까지의 평일 기준
+function attendance(days){
+  const set = new Set(days.map(x=>x.d));
+  const today = new Date(); today.setHours(0,0,0,0);
+  let rate = '-', sub = '아직 기록이 없어요';
+  if(days.length){
+    const first = new Date(days[0].d + 'T00:00:00');
+    let wd = 0, hit = 0;
+    for(let d = new Date(first); d <= today; d.setDate(d.getDate()+1)){
+      const w = d.getDay(); if(w===0 || w===6) continue;
+      wd++; if(set.has(key(d))) hit++;
+    }
+    rate = wd ? Math.round(hit*100/wd) + '%' : '-';
+    sub = `${first.getMonth()+1}월 ${first.getDate()}일부터 평일 ${wd}일 중 ${hit}일`;
+  }
+  $('sRate').textContent = rate; $('sRateSub').textContent = sub;
+  // 이번 주 (월~금 + 주말은 했으면 표시)
+  const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay()+6)%7));
+  const names = ['월','화','수','목','금','토','일'];
+  let wk = 0, html = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(mon); d.setDate(mon.getDate()+i);
+    const on = set.has(key(d)), fut = d > today;
+    if(on && i<5) wk++;
+    html += `<i class="${on?'on':''}${+d===+today?' today':''}${fut?' off':''}">${names[i]} ${d.getDate()}</i>`;
+  }
+  $('week').innerHTML = html; $('sWeek').textContent = wk + '일';
+  let st = 0; const d0 = new Date(today); if(!set.has(key(d0))) d0.setDate(d0.getDate()-1);
+  while(set.has(key(d0))){ st++; d0.setDate(d0.getDate()-1); }
+  $('sStreak').textContent = st + '일';
+}
+
+function drawPkgs(sum){
+  let sv = 0, tot = 0, hit = 0;
+  $('pg').innerHTML = PKGS.map(p=>{
+    const n = META[p].bugs.length, x = sum.pkgs[p] || {solved:0, hit:0};
+    sv += x.solved; tot += n; hit += x.hit;
+    return `<a href="ABAP_${p}.html" class="${x.solved===n?'full':''}"><span class="t"><b>${p}</b> ${esc(META[p].title)}</span><span class="n">${x.solved} / ${n}</span><div class="bar"><i style="width:${Math.round(x.solved*100/n)}%"></i></div></a>`;
+  }).join('');
+  $('sSolved').textContent = `${sv} / ${tot}`; $('sHit').textContent = `추리 성공 ${hit}문제`;
+}
+
+function drawDetail(){
+  $('tabs').innerHTML = PKGS.map(p=>`<button type="button" data-p="${p}" class="${p===selPkg?'on':''}">${p}. ${esc(META[p].title)}</button>`).join('');
+  const m = META[selPkg], got = by[selPkg] || {};
+  const n = m.bugs.filter(b=>got[b.id] && got[b.id].solved).length, h = m.bugs.filter(b=>got[b.id] && got[b.id].hit).length;
+  $('dSum').textContent = `풀었음 ${n} / ${m.bugs.length} · 추리 성공 ${h}`;
+  const pickTxt = p => { if(!p) return ''; const [l,t] = p.split('|'); return [m.locs[l], TYPES[t]].filter(Boolean).map(esc).join(' / '); };
+  let last = '';
+  $('dTable').innerHTML = '<tr><th>문제</th><th>풀었음</th><th>추리해 보기</th><th>메모</th><th>마지막 수정</th></tr>' + m.bugs.map(b=>{
+    const r = got[b.id];
+    const grp = b.prog !== last ? `<tr><td colspan="5" class="g">${esc(b.no.split('-')[0])}. ${esc(b.prog)}</td></tr>` : '';
+    last = b.prog;
+    const no = `<a href="ABAP_${selPkg}.html#${b.id}">${b.no}</a> <span class="dim">${b.kind}</span>`;
+    if(!r) return grp + `<tr><td>${no}</td><td class="dim">-</td><td></td><td></td><td></td></tr>`;
+    return grp + `<tr><td>${no}</td><td>${r.solved ? '✓ '+fmt(r.solved_at) : '<span class="dim">-</span>'}</td><td>${r.hit ? '🎯 ' : ''}${pickTxt(r.pick)}</td><td class="memo">${esc(r.memo)}</td><td class="dim">${fmt(r.updated_at)}</td></tr>`;
+  }).join('');
+}
+$('tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; selPkg=b.dataset.p; drawDetail(); drawSidePk(); });
+// 사이드바: 패키지를 누르면 문제별 기록에서 그 패키지를 보여 준다
+function drawSidePk(){
+  $('sidePk').innerHTML = PKGS.map(p=>{
+    const n = META[p].bugs.length, got = by[p] || {}, s = META[p].bugs.filter(b=>got[b.id] && got[b.id].solved).length;
+    return `<a class="sub${p===selPkg?' cur':''}" href="#s-rec" data-p="${p}" title="${esc(META[p].title)}"><span>${p}. ${esc(META[p].title)}</span><small>${s}/${n}</small></a>`;
+  }).join('');
+}
+$('sidePk').addEventListener('click', e=>{ const a=e.target.closest('a[data-p]'); if(!a) return; selPkg=a.dataset.p; drawDetail(); drawSidePk(); });
+function markSide(){
+  let cur = 's-sum';
+  ['s-sum','s-pkg','s-rec','s-me'].forEach(id=>{ const el=$(id); if(el && el.getBoundingClientRect().top < 160) cur = id; });
+  if(innerHeight + scrollY >= document.body.scrollHeight - 4) cur = 's-me';
+  document.querySelectorAll('.side a[data-s]').forEach(a=>a.classList.toggle('on', a.dataset.s===cur));
+}
+addEventListener('scroll', markSide, {passive:true});
+
+async function load(){
+  if(!SS.token){ $('off').hidden=false; $('on').hidden=true; $('side').hidden=true; return; }
+  let sum, rows;
+  try{ [sum, rows] = await Promise.all([SS.rpc('ss_my_summary', {p_token:SS.token}), SS.rpc('ss_my_detail', {p_token:SS.token})]); }
+  catch(e){ if(/NOT_LOGGED_IN/.test(e.message)) SS.logoutLocal(); else { $('off').hidden=false; $('off').querySelector('p').textContent='기록을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'; } return; }
+  $('off').hidden=true; $('on').hidden=false;
+  $('myName').textContent = sum.name + ' 님'; $('myId').textContent = SS.idLabel(sum.login_id); $('nm').value = sum.name;
+  by = {}; rows.forEach(r=>{ (by[r.pkg] = by[r.pkg] || {})[r.bug] = r; });
+  attendance(sum.days); SS.heatmap($('hm'), sum.days, 26); drawPkgs(sum); drawDetail();
+  $('side').hidden = false; drawSidePk(); markSide();
+}
+$('nmSave').addEventListener('click', async ()=>{
+  const n = $('nm').value.trim(), m = $('nmMsg');
+  if(!n){ m.className='msg'; m.textContent='이름을 넣어 주세요.'; return; }
+  try{ await SS.setName(n); m.className='msg ok'; m.textContent='저장했어요.'; }
+  catch(e){ m.className='msg'; m.textContent='저장하지 못했어요.'; }
+});
+$('offLogin').addEventListener('click', ()=>SS.openLogin && SS.openLogin());
+let wasName = SS.name;
+SS.onChange(()=>{ if(SS.name !== wasName && SS.token && !$('on').hidden){ wasName = SS.name; $('myName').textContent = SS.name + ' 님'; return; } wasName = SS.name; load(); });
+load();
+</script>
+</body>
+</html>

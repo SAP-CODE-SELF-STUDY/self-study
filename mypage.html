@@ -12,7 +12,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .top{padding:10px 20px;display:flex;align-items:center;gap:12px}
 .top h1{font-size:16px;margin:0;flex:1}.top h1 a{color:var(--blue);text-decoration:none;font-weight:800}
 .wrap{display:grid;grid-template-columns:var(--side-w,232px) minmax(0,1fr);column-gap:32px;padding-right:24px}
-main{max-width:var(--main-w,880px);width:100%;margin:0 auto;padding:24px 0 80px}
+main{max-width:calc(var(--main-w,880px) + 160px);width:100%;margin:0 auto;padding:24px 0 80px}
 .side{position:sticky;top:51px;height:calc(100vh - 51px);background:#fff;border-right:1px solid var(--line)}
 .side-in{height:100%;overflow-y:auto;padding:24px 14px 40px 16px;scrollbar-width:none}
 .side-in::-webkit-scrollbar{display:none}
@@ -59,6 +59,7 @@ td.g{background:#fafbfd;font-weight:600}
 td a{color:var(--blue);text-decoration:none}
 .dim{color:var(--sub)}
 .memo{white-space:pre-wrap;max-width:320px;font-size:13px}
+td.nw{white-space:nowrap}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row input{font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:220px}
 .row button,.off button{font:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
@@ -189,8 +190,8 @@ function drawDetail(){
     const grp = b.prog !== last ? `<tr><td colspan="5" class="g">${esc(b.no.split('-')[0])}. ${esc(b.prog)}</td></tr>` : '';
     last = b.prog;
     const no = `<a href="ABAP_${selPkg}.html#${b.id}">${b.no}</a> <span class="dim">${b.kind}</span>`;
-    if(!r) return grp + `<tr><td>${no}</td><td class="dim">-</td><td></td><td></td><td></td></tr>`;
-    return grp + `<tr><td>${no}</td><td>${r.solved ? '✓ '+fmt(r.solved_at) : '<span class="dim">-</span>'}</td><td>${r.hit ? '🎯 ' : ''}${pickTxt(r.pick)}</td><td class="memo">${esc(r.memo)}</td><td class="dim">${fmt(r.updated_at)}</td></tr>`;
+    if(!r) return grp + `<tr><td class="nw">${no}</td><td class="dim">-</td><td></td><td></td><td></td></tr>`;
+    return grp + `<tr><td class="nw">${no}</td><td class="nw">${r.solved ? '✓ '+fmt(r.solved_at) : '<span class="dim">-</span>'}</td><td>${r.hit ? '🎯 ' : ''}${pickTxt(r.pick)}</td><td class="memo">${esc(r.memo)}</td><td class="dim nw">${fmt(r.updated_at)}</td></tr>`;
   }).join('');
 }
 $('tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; selPkg=b.dataset.p; drawDetail(); drawSidePk(); });

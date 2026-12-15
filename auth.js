@@ -161,7 +161,11 @@ function setup(){
   }
   function close(){ m.hidden = true; }
   SS.openLogin = open;
-  btn.addEventListener('click', open);
+  // 로그인한 뒤에 내 이름을 누르면 바로 마이페이지로 (마이페이지에서는 내 정보·로그아웃 창)
+  btn.addEventListener('click', ()=>{
+    if(SS.token && !/mypage\.html$/.test(location.pathname)){ location.href = 'mypage.html'; return; }
+    open();
+  });
   m.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click', close));
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !m.hidden) close(); });
   $('lmNameSave').addEventListener('click', async ()=>{

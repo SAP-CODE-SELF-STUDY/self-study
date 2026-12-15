@@ -87,7 +87,7 @@ const css = `
 .lm{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center}
 .lm[hidden],.lm-box [hidden]{display:none!important}
 .lm-back{position:absolute;inset:0;background:rgba(15,18,25,.45)}
-.lm-box{position:relative;background:#fff;color:#1f2430;border-radius:10px;padding:18px 20px;width:min(360px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.5}
+.lm-box{position:relative;background:#fff;color:#1f2430;border-radius:10px;padding:18px 20px;width:min(360px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.5;word-break:keep-all}
 .lm-box h3{margin:0 0 12px;font-size:17px}
 .lm-box label{display:block;font-size:13px;margin-bottom:10px;color:#6b7280}
 .lm-box input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:15px;padding:7px 9px;border:1px solid #e3e6ee;border-radius:6px;color:#1f2430}
@@ -186,7 +186,7 @@ function setup(){
       if(mode==='login'){
         const r = await SS.rpc('ss_login', {p_id:id, p_pw:pw});
         if(r.status==='ok'){ close(); SS.login(r); return; }
-        if(r.status==='set_pw'){ setMode('setpw', '처음 로그인이에요. 앞으로 쓸 비밀번호를 정해 주세요.', true); $('lmPw').value=''; $('lmPw').focus(); return; }
+        if(r.status==='set_pw'){ setMode('setpw', '처음 로그인이에요. 다른 사이트에서 쓰는 비밀번호 말고, 여기서만 쓸 간단한 비밀번호를 정해 주세요. 잊어버렸을 땐 관리자에게 말해 주세요.', true); $('lmPw').value=''; $('lmPw').focus(); return; }
         msg.className='lm-msg';
         msg.textContent = r.status==='locked' ? '여러 번 틀려서 1분 동안 잠겼어요. 잠시 뒤에 다시 해 주세요.' : '아이디나 비밀번호가 맞지 않아요.';
       } else {

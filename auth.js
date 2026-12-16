@@ -48,32 +48,47 @@ const SS = window.SS = {
     SS.name = name; ls.set('ss_name', name); SS.emit(); return name;
   },
   // 날짜별 진행 칸 (GitHub 잔디처럼). days: [{d:'2026-12-15', n:건드린 문제 수, s:푼 문제 수}]
-  heatmap(el, days, weeks){
-    weeks = weeks || 26;
+  // mode: 'all'(홈·마이페이지: 버그 빨강, 요청 파랑, 둘 다 보라) | 'bug' | 'req'
+  // 진하기는 점수: 풀었음 체크한 문제 2점, 추리·메모만 한 문제 1점
+  heatmap(el, days, weeks, mode){
+    weeks = weeks || 26; mode = mode || 'all';
     const map = {}; (days||[]).forEach(x=>{ map[x.d] = x; });
     const pad = n => String(n).padStart(2,'0');
     const key = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     const today = new Date(); today.setHours(0,0,0,0);
     const start = new Date(today); start.setDate(start.getDate() - (weeks*7 - 1) - today.getDay());
     const lv = n => !n ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4;
+    const of = x => {   // 그날의 [버그 점수, 요청 점수, 버그 수, 요청 수]
+      if(!x) return [0, 0, 0, 0];
+      if(x.pb === undefined) return [x.n, 0, x.n, 0];   // 서버가 아직 옛 형식일 때
+      return [x.pb, x.pr, x.nb, x.nr];
+    };
     let cols = '', months = '', lastM = -1, total = 0, active = 0, streak = 0;
+    const has = x => { const [pb, pr] = of(x); return mode === 'bug' ? pb > 0 : mode === 'req' ? pr > 0 : pb + pr > 0; };
     for(let w=0; w<weeks+1; w++){
       let col = '';
       for(let d=0; d<7; d++){
         const day = new Date(start); day.setDate(start.getDate() + w*7 + d);
         if(day > today){ col += '<i class="hm-x"></i>'; continue; }
-        const x = map[key(day)], n = x ? x.n : 0;
-        if(n){ total += n; active++; }
-        col += `<i class="hm-${lv(n)}" title="${day.getMonth()+1}월 ${day.getDate()}일 · ${n ? n+'문제'+(x.s ? ', 풀었음 '+x.s : '') : '기록 없음'}"></i>`;
+        const x = map[key(day)], [pb, pr, nb, nr] = of(x);
+        const pts = mode === 'bug' ? pb : mode === 'req' ? pr : pb + pr;
+        const cnt = mode === 'bug' ? nb : mode === 'req' ? nr : nb + nr;
+        const hue = mode === 'bug' ? 'b' : mode === 'req' ? 'r' : (pb && pr ? 'p' : pr ? 'r' : 'b');
+        if(pts){ total += cnt; active++; }
+        const tip = !pts ? '기록 없음' : mode === 'all' ? [nb ? '에러 수정 '+nb+'문제' : '', nr ? '추가 요청 '+nr+'개' : ''].filter(Boolean).join(', ') : cnt + (mode === 'req' ? '개' : '문제');
+        col += `<i class="${pts ? 'hm-'+hue+lv(pts) : 'hm-0'}" title="${day.getMonth()+1}월 ${day.getDate()}일 · ${tip}"></i>`;
         if(d===0 && day.getMonth()!==lastM){ lastM = day.getMonth(); months += `<span style="grid-column:${w+1}">${lastM+1}월</span>`; }
       }
       cols += `<div class="hm-col">${col}</div>`;
     }
-    const d0 = new Date(today); if(!map[key(d0)]) d0.setDate(d0.getDate()-1);   // 오늘 아직 안 했으면 어제부터 센다
-    while(map[key(d0)]){ streak++; d0.setDate(d0.getDate()-1); }
+    const d0 = new Date(today); if(!has(map[key(d0)])) d0.setDate(d0.getDate()-1);   // 오늘 아직 안 했으면 어제부터 센다
+    while(has(map[key(d0)])){ streak++; d0.setDate(d0.getDate()-1); }
+    const unit = mode === 'req' ? '개' : '문제';
+    const lg = mode === 'all'
+      ? `<span class="hm-lg"><i class="hm-b2"></i> 에러 수정 <i class="hm-r2"></i> 추가 요청 <i class="hm-p2"></i> 둘 다</span>`
+      : `<span class="hm-lg">적음 <i class="hm-0"></i>${[1,2,3,4].map(i=>`<i class="hm-${mode==='req'?'r':'b'}${i}"></i>`).join('')} 많음</span>`;
     el.innerHTML = `<div class="hm-wrap"><div class="hm-m" style="grid-template-columns:repeat(${weeks+1},13px)">${months}</div><div class="hm">${cols}</div></div>
-      <div class="hm-foot"><span>최근 ${weeks}주 · ${active}일 · ${total}문제</span><span>연속 ${streak}일</span>
-      <span class="hm-lg">적음 <i class="hm-0"></i><i class="hm-1"></i><i class="hm-2"></i><i class="hm-3"></i><i class="hm-4"></i> 많음</span></div>`;
+      <div class="hm-foot"><span>최근 ${weeks}주 · ${active}일 · ${total}${unit}</span><span>연속 ${streak}일</span>${lg}</div>`;
   }
 };
 
@@ -106,9 +121,11 @@ const css = `
 .hm{display:flex;gap:3px}.hm-col{display:grid;grid-template-rows:repeat(7,10px);gap:3px}
 .hm i,.hm-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:#ebedf0}
 .hm .hm-x{background:transparent}
-.hm-1{background:#d9cdef!important}.hm-2{background:#b39ddb!important}.hm-3{background:#8a6cc4!important}.hm-4{background:#6b4fa0!important}
+.hm-b1{background:#fbdcdb!important}.hm-b2{background:#f3aeac!important}.hm-b3{background:#e7827e!important}.hm-b4{background:#d35b57!important}
+.hm-r1{background:#dbe8fb!important}.hm-r2{background:#adc9f2!important}.hm-r3{background:#7eaae9!important}.hm-r4{background:#5689d8!important}
+.hm-p1{background:#e6dcf6!important}.hm-p2{background:#c9b5ea!important}.hm-p3{background:#a98cdb!important}.hm-p4{background:#8966c8!important}
 .hm-foot{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6b7280;margin-top:6px}
-.hm-lg{margin-left:auto;display:flex;align-items:center;gap:3px}
+.hm-lg{margin-left:auto;display:flex;align-items:center;gap:3px}.hm-lg i:not(:first-child){margin-left:2px}
 `;
 
 const html = `

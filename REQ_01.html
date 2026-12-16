@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추가 요청 01 · 타입 & 변수 선언</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --line:#e2e5ea; --tx:#1f2430; --sub:#5b6474;
+  --acc:#2f5fd0; --acc-bg:#eaf0fd; --red:#c0392b; --red-bg:#fdeeee; --grn:#1e7d4f; --grn-bg:#e9f6ef;
+  --yel-bg:#fff7e0; --code:#1e222a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0;flex:1;min-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 a{color:var(--acc);text-decoration:none;font-weight:800}
+.me{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.me input{width:44px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:center}
+.prog{font-size:13px;color:var(--sub)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:thin}
+nav a{flex:none;display:flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}
+nav a small{font-weight:400;color:var(--sub);font-size:11px}
+nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+nav a.on small{color:#dfe6fb}
+main{max-width:900px;margin:0 auto;padding:14px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.intro h3{margin:0 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.intro .help,.hlink{font-size:13px;font-weight:600;color:var(--acc);text-decoration:none}
+.hlink{padding:2px 10px;border:1px solid var(--acc);border-radius:6px}
+.intro ol{margin:0;padding-left:20px}
+.intro code,.pname code{background:var(--acc-bg);color:var(--acc);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+.pname code{font-size:15px;padding:2px 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;scroll-margin-top:90px}
+h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+.pid{background:var(--tx);color:#fff;border-radius:6px;padding:0 8px;font-size:14px}
+.desc{margin:0 0 6px;color:var(--sub)}
+.pname{font-size:15px;margin-bottom:8px}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--sub);font-size:12px}
+details[open]>summary::before{content:"▾"}
+.cp{margin-left:auto;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:6px;cursor:pointer}
+.cp:hover{background:var(--acc-bg)}
+.cp2{border-color:#b7bdc8;color:var(--sub);font-weight:500}
+.cp2:hover{background:#f1f3f6}
+.cp.done{background:var(--grn);border-color:var(--grn);color:#fff}
+.code{background:var(--code);color:#d8dee9;border-radius:8px;padding:8px 0;overflow-x:auto;font:13px/1.55 Consolas,"D2Coding",monospace;margin-top:6px;max-height:70vh;overflow-y:auto}
+.ln{display:flex;white-space:pre}
+.ln .no{flex:none;width:40px;text-align:right;padding-right:10px;color:#5c6370;user-select:none}
+.ln .tx{padding-right:12px}
+.k{color:#7fb0ff}.s{color:#e5c07b}.c{color:#7f9f7f;font-style:italic}
+.box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+.box pre{margin:4px 0 0;white-space:pre-wrap;font:13px/1.55 Consolas,"D2Coding",monospace}
+.run{background:var(--grn-bg)}
+.note{background:var(--yel-bg)}
+.txt{background:#eef3ff}
+.txt table{border-collapse:collapse;margin-top:6px;font-size:13px}
+.txt th,.txt td{border:1px solid #d5def5;padding:3px 8px;text-align:left;background:#fff}
+.txt th{white-space:nowrap;font-weight:400}
+.bug{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin:12px 0}
+.bug{scroll-margin-top:calc(var(--hh,60px) + 14px)}
+section{scroll-margin-top:calc(var(--hh,60px) + 14px)!important}
+.where{margin:6px 0;padding:5px 10px;border-radius:6px;background:#f1f3f6;font-size:13px}
+.where.flow{background:#f3ecfb}
+.lb{position:fixed;inset:0;z-index:200;background:rgba(15,18,25,.86);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 64px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 110px);border-radius:6px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.lb .cap{color:#e8ebf0;font-size:14px;margin-top:10px;text-align:center}
+.lb .cap span{color:#9aa3b2;margin-left:8px;font-size:12px}
+.lb button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:20px;cursor:pointer}
+.lb button:hover{background:rgba(255,255,255,.25)}
+.lb .x{top:16px;right:16px}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}
+.shots figure a{cursor:zoom-in}
+.shots .shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:6px}
+.shots figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafbfc}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{font-size:12px;color:var(--sub);padding:4px 8px}
+.bug.solved{border-left-color:var(--grn);opacity:.8}
+.bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bn{font-weight:700}
+.kind{font-size:12px;padding:1px 8px;border-radius:999px}
+.kind.act{background:var(--red-bg);color:var(--red)}
+.kind.run{background:var(--acc-bg);color:var(--acc)}
+.chk{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:3px;cursor:pointer}
+.nrm,.sym{display:flex;gap:8px;margin:6px 0;padding:5px 10px;border-radius:6px;font-size:14px}
+.nrm{background:var(--grn-bg)}.sym{background:var(--red-bg)}
+.nrm b,.sym b{flex:none}.nrm b{color:var(--grn)}.sym b{color:var(--red)}
+.nrm span,.sym span{white-space:pre-wrap}
+.sym b,.ans p b{margin-right:4px}
+.hint p,.ans p{margin:4px 0 4px 18px}
+.hint summary{color:#8a6d00}
+.ans summary{color:var(--grn)}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0 18px}
+.fx{border-radius:6px;padding:6px 10px;font-size:13px}
+.fx pre{margin:4px 0 0;white-space:pre-wrap;font:13px/1.5 Consolas,"D2Coding",monospace}
+.bad{background:var(--red-bg)}.good{background:var(--grn-bg)}
+@media (max-width:640px){.fix{grid-template-columns:1fr}main{padding:8px}section{padding:12px}}
+
+/* ---- 사이드바 / 맨 위로 ---- */
+.wrap{display:flex;align-items:flex-start;max-width:1180px;margin:0 auto}
+.wrap>main{flex:1;min-width:0;margin:0}
+.side{position:sticky;top:var(--hh,60px);width:230px;flex:none;height:calc(100vh - var(--hh,60px));font-size:13px;transition:width .15s}
+.side-in{height:100%;overflow-y:auto;padding:14px 8px 24px 14px;box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+.side-in::-webkit-scrollbar{display:none}   /* 스크롤은 되고 스크롤바만 안 보이게 */
+.side-tab{position:absolute;right:-12px;top:50%;transform:translateY(-50%);z-index:5;width:16px;height:52px;padding:0;border:1px solid var(--line);border-radius:0 8px 8px 0;background:#fff;color:var(--sub);cursor:pointer;box-shadow:1px 0 4px rgba(0,0,0,.06)}
+.side-tab::before{content:"‹";font-size:15px;line-height:1}
+.side-tab:hover{color:var(--acc);border-color:#cbbde6}
+body.side-hide .side{width:12px}
+body.side-hide .side-in{display:none}
+body.side-hide .side-tab::before{content:"›"}
+.side .sprog{margin:0 6px 10px;font-size:12px;color:var(--sub)}
+.side .sprog .bar{height:5px;border-radius:3px;background:#e4e8ef;margin-top:4px;overflow:hidden}
+.side .sprog .bar i{display:block;height:100%;width:0;background:#1e7d4f;transition:width .2s}
+.side .st{font-size:12px;font-weight:700;color:var(--sub);margin:0 0 6px 6px}
+.side a{display:block;padding:3px 8px;border-radius:6px;color:var(--tx);text-decoration:none;line-height:1.45}
+.side a:hover{background:#eceff4}
+.side a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.side a.sub{padding-left:22px;font-size:12px;color:var(--sub)}
+.side a.sub.on{color:var(--acc)}
+.side a.sub.ok::after{content:" ✓";color:#1e7d4f;font-weight:700}
+.side a.sub.hit::after{content:" 🎯";font-size:11px}
+.side a.sub.ok.hit::after{content:" ✓ 🎯"}
+.side .grp{margin-bottom:4px}
+.side .pid2{display:inline-block;min-width:22px;font-weight:700}
+.tg{display:none;font:inherit;font-size:16px;line-height:1;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+#totop{position:fixed;right:16px;bottom:16px;z-index:30;padding:8px 12px;border:none;border-radius:999px;background:var(--tx);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s}
+#totop.show{opacity:.85;pointer-events:auto}
+#totop:hover{opacity:1}
+@media (min-width:900px){ header nav{display:none} }
+@media (max-width:899px){
+  .tg{display:inline-block}
+  .side{position:fixed;left:0;top:var(--hh,60px);z-index:20;background:#fff;border-right:1px solid var(--line);box-shadow:4px 0 16px rgba(0,0,0,.12);transform:translateX(-105%);transition:transform .2s;width:250px}
+  body.side-open .side{transform:none}
+  .side-tab{display:none}
+  body.side-hide .side{width:250px}
+  body.side-hide .side-in{display:block}
+}
+
+/* ---- 이름 클릭 복사 ---- */
+.nm{cursor:pointer;position:relative;transition:background .15s}
+.nm::after{content:"⧉";margin-left:5px;font-size:11px;opacity:.6}
+.nm:hover{background:#d6e2fb}
+.nm.copied{background:#1e7d4f!important;color:#fff!important}
+.nm.copied::after{content:"복사됨";opacity:1;font-family:inherit}
+.nm.ttl{border-radius:4px;padding:0 4px;margin-left:-4px}
+.nm.ttl::after{font-size:12px;font-weight:400}
+
+/* ---- 목적 / 필독 / 오른쪽 메모 ---- */
+.must{display:inline-block;background:#d93a3a;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;letter-spacing:.02em;vertical-align:middle;margin-right:6px}
+.purpose{background:#fff;border:2px solid #f0b8b8;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.purpose .ph{display:flex;align-items:center;margin-bottom:8px}
+.purpose h3{margin:0;font-size:16px}
+.ic{vertical-align:-3px;color:#b3423f;margin-left:2px}
+.purpose h3 .ic{vertical-align:-3px}
+.psub{margin-left:8px;font-size:12px;color:var(--sub)}
+.pg{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:1100px){.pg{grid-template-columns:1fr 1fr;gap:10px}}
+.pi code{background:#fff;padding:0 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12px}
+.pi{background:#fdf5f5;border-radius:8px;padding:8px 12px}
+.pi b{font-size:14px}.pi p{margin:3px 0 0;font-size:14px;color:var(--sub)}
+.pn{margin:10px 0 0;font-size:14px}
+@media (max-width:640px){.pg{grid-template-columns:1fr}}
+.core{display:flex;gap:8px;align-items:baseline;margin:6px 0 6px 18px;padding:8px 12px;border-radius:8px;background:#fff4d6;border:1px solid #f0d58a;font-weight:600}
+.core b{flex:none;background:#b7791f;color:#fff;font-size:12px;padding:1px 8px;border-radius:4px}
+.bookref{display:inline-block;margin:0 6px 4px 18px;padding:3px 10px;border:1px solid #c9d6f5;border-radius:6px;background:var(--acc-bg);color:var(--acc);font-size:13px;font-weight:600;text-decoration:none}
+.bookref+.bookref{margin-left:0}
+.bookref:hover{border-color:var(--acc)}
+.guess summary{color:#6b4fa0}
+.guess .gq{margin:4px 0 4px 18px;font-size:14px}
+.guess .gq li{margin:2px 0}
+.guess textarea{display:block;width:calc(100% - 18px);margin:4px 0 4px 18px;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:13px/1.5 inherit;resize:vertical}
+.guess .gq{margin:4px 0 6px 18px;font-size:14px;color:var(--sub)}
+.guess .gmark{display:none;margin-left:6px;font-size:12px;font-weight:700;color:#1e7d4f;background:#e6f4ec;border-radius:999px;padding:1px 8px}
+.guess summary.hit .gmark{display:inline-block}
+.pick{margin:0 0 6px 18px}
+.pq{margin:6px 0}.pq>b{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--tx);cursor:pointer}
+.chip:hover{border-color:#a58bd0}
+.chip.on{background:#6b4fa0;border-color:#6b4fa0;color:#fff}
+.pick .gstat{margin:6px 0 0}
+.memo{margin:8px 0 4px 18px;font-size:13px}.memo span{color:var(--sub)}
+.memo textarea{margin:4px 0 0;width:100%}
+.gstat{margin:0 0 4px 18px;font-size:13px;font-weight:700;min-height:0}
+.gstat.ok{color:#1e7d4f}
+.gstat.part{color:#8a6d00;font-weight:600}
+.guess small{margin-left:18px;color:var(--sub);font-size:12px}
+.rail{display:none}
+@media (min-width:1300px){
+  .wrap{max-width:1500px}
+  .rail{display:block;position:sticky;top:var(--hh,60px);width:240px;flex:none;height:calc(100vh - var(--hh,60px));overflow-y:auto;padding:14px 14px 24px 4px;font-size:13px}
+}
+.rc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.rc>b{font-size:13px}
+.rc ul,.rc ol{margin:6px 0 0;padding-left:18px}.rc li{margin:2px 0}
+.rc table{width:100%;border-collapse:collapse;margin-top:6px}
+.rc th{text-align:left;padding:2px 6px 2px 0;font-weight:400;white-space:nowrap}.rc td{padding:2px 0;color:var(--sub)}
+.rc kbd{display:inline-block;padding:0 5px;border:1px solid #c9ced8;border-bottom-width:2px;border-radius:4px;background:#fafbfc;font:11px/1.6 Consolas,monospace}
+li.key{background:#fff4d6;border-radius:6px;padding:2px 6px;margin-left:-6px}
+.rc a{display:inline-block;margin-top:6px;font-size:12px;color:var(--acc);text-decoration:none;font-weight:600}
+
+/* ---- 패키지 이동 ---- */
+.pkgnav{display:flex;align-items:center;gap:4px}
+.pkgnav .pb{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--tx);text-decoration:none;font-size:14px;font-weight:700}
+.pkgnav .pb:hover{border-color:var(--acc);color:var(--acc)}
+.pkgnav .pb.off{color:#c3c8d1;pointer-events:none}
+.pkgdd{position:relative}
+.pkgdd>summary{list-style:none;cursor:pointer;height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.pkgdd>summary::-webkit-details-marker{display:none}
+.pkgdd>summary::before,.pkgdd[open]>summary::before{content:none!important;display:none}
+.pkgdd>summary:hover{border-color:var(--acc);color:var(--acc)}
+.pkgdd .menu{position:absolute;top:32px;right:-40px;z-index:40;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px}
+.pkgdd .menu a,.pkgdd .menu span{display:flex;gap:8px;padding:5px 8px;border-radius:6px;font-size:13px;color:var(--tx);text-decoration:none;white-space:nowrap}
+.pkgdd .menu a:hover{background:#eef1f6}
+.pkgdd .menu a.cur{background:var(--acc-bg);color:var(--acc);font-weight:700}
+.pkgdd .menu span{color:#b5bbc6}
+.pkgdd .menu b{min-width:22px}
+.pkgdd .menu hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+.box.txt code.sym{display:inline;background:none;padding:0;margin:0;border:0;font-family:Consolas,monospace;font-size:13px;line-height:1.4;color:inherit}
+.box.txt code.sym::before{content:"TEXT-";opacity:.55}  /* 화면에는 보이지만 복사되지 않음 */
+
+/* ===== 레이아웃 정리 (2026-12-15) ===== */
+:root{--bg:#f5f6fa;--line:#e4e7ef;--tx:#1c2230;--sub:#5f6878;--side-w:232px;--main-w:880px}
+body{font-size:15.5px;line-height:1.7;background:var(--bg)}
+/* 헤더 */
+.top{padding:10px 20px;gap:12px}
+.top h1{font-size:16px;font-weight:700}
+.top .me{margin-left:6px}
+.sv{min-width:4.5em}
+/* 본문은 화면 가운데에 고정. 사이드바를 접어도 움직이지 않는다 */
+.wrap{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);max-width:none;margin:0;column-gap:32px;padding:0 24px 0 0}
+.wrap>main{max-width:var(--main-w);width:100%;margin:0 auto;padding:24px 0 80px}
+.rail{display:none}
+/* 중간 화면: 접으면 본문이 그 자리까지 넓어진다 */
+@media (min-width:900px) and (max-width:1479px){
+  body.side-hide .wrap{grid-template-columns:0 minmax(0,1fr);column-gap:0;padding-left:24px}
+  body.side-hide .side{width:0;border:none;overflow:visible}
+}
+/* 넓은 화면: 사이드바를 접든 펴든 본문 폭과 위치는 고정 */
+@media (min-width:1480px){
+  .wrap{grid-template-columns:var(--side-w) minmax(0,1fr) 260px}
+  .rail{display:block;position:sticky;top:var(--hh,60px);width:236px;height:calc(100vh - var(--hh,60px));overflow-y:auto;padding:28px 0 24px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+}
+.side{width:var(--side-w)}
+body.side-hide .side{width:var(--side-w)}
+body.side-hide .side-in{display:block;visibility:hidden}
+.side-in{padding:24px 14px 40px 0}
+.side-tab{right:-14px}
+/* 펼친 사이드바는 흰 패널 (넓은 화면에서는 화면 왼쪽 끝까지) */
+.side{background:#fff;border-right:1px solid var(--line)}
+body.side-hide .side{background:transparent;border-right-color:transparent}
+.wrap{padding-left:0}
+.side-in{padding-left:16px}
+body.side-hide .side-tab{position:fixed;left:0;right:auto;top:calc(50% + var(--hh,60px)/2)}   /* 접으면 화면 왼쪽 끝에 붙는다 */
+/* 사이드바 목차 */
+.side .st{font-size:13px;color:var(--tx);margin:0 0 4px 8px}
+.side .sprog{margin:0 8px 16px}
+.side .grp{margin-bottom:10px}
+.side a{padding:4px 8px;font-size:13.5px}
+.side a.sub{padding:2px 8px 2px 30px;font-size:12.5px}
+/* 진행 방법 */
+.intro{padding:0;margin-bottom:28px;border-radius:12px}
+.intro>summary{padding:14px 20px;gap:12px;flex-wrap:wrap}
+.intro>summary h3{margin:0;font-size:15px}
+.intro>summary .help{margin-left:auto;font-weight:500}
+.intro ol{padding:0 22px 16px 42px;margin:0}
+.intro li{margin:4px 0}
+.intro li ul{margin:4px 0;padding-left:18px}
+/* 프로그램 섹션 */
+section{padding:28px 30px 24px;margin-bottom:36px;border-radius:14px;border-color:var(--line)}
+h2{font-size:21px;margin:0 0 8px;gap:10px}
+.pid{font-size:14px;padding:1px 9px;border-radius:7px}
+.desc{margin:0 0 10px;max-width:68ch}
+.pname{margin:0 0 14px;font-size:14.5px;color:var(--sub)}
+.pname code{color:var(--acc)}
+section>details.orig{margin:6px 0;padding:8px 0;border-top:1px solid var(--line)}
+section>details.orig+details.orig{border-top:none}
+.box{padding:12px 16px;margin:12px 0;border-radius:10px}
+.box.run{background:#eef6f1}
+.box.run b,.box.txt b,.box.note b{display:block;margin-bottom:2px;font-size:13.5px}
+/* 문제 카드 */
+.bug{margin:24px 0 0;padding:18px 20px 10px;border:1px solid var(--line);border-left:3px solid #e0a3a0;border-radius:10px;background:#fff}
+.bug.solved{border-left-color:#7cc29d;opacity:1;background:#fbfdfc}
+.bh{gap:10px;margin-bottom:12px}
+.bn{font-size:16px}
+.where{margin:0 0 12px;padding:6px 12px;border-radius:8px}
+.nrm,.sym{display:grid;grid-template-columns:3.2em 1fr;gap:10px;margin:0;padding:9px 14px;border-radius:0;font-size:14.5px;line-height:1.6;background:#fff;border:1px solid var(--line)}
+.nrm{border-radius:8px 8px 0 0;border-bottom:none;background:#f3faf6}
+.sym{border-radius:0 0 8px 8px;background:#fdf4f3;margin-bottom:10px}
+.bug>details{margin:0;padding:10px 2px;border-top:1px solid #eef0f3}
+.bug>details:first-of-type{border-top:none}
+.bug>details>summary{font-size:15px}
+.bug>details.hint+details.hint{border-top:1px dashed #eef0f3}
+.code{margin-top:10px;border-radius:10px;padding:10px 0}
+.hint p,.ans p{margin:6px 0 4px 20px;max-width:68ch}
+.core{margin:10px 0 8px 20px;padding:10px 14px;border-radius:10px}
+.fix{margin:10px 0 4px 20px}
+.pick,.memo{margin-left:20px}
+.chips{gap:6px 8px}
+.chip{padding:4px 12px}
+/* 이해가 안 돼요 (질문) */
+.ask{border-top:1px solid #eef0f3;padding:10px 2px}
+.ask[hidden]{display:none}
+.ask-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ask-btn{font:inherit;font-size:14px;padding:4px 12px;border:1px solid #e3c98f;border-radius:999px;background:#fffaf0;color:#8a5a00;cursor:pointer}
+.ask-btn:hover{border-color:#c99a3a}
+.ask-row small{color:var(--sub);font-size:12.5px}
+.ask textarea{display:block;width:100%;min-height:64px;margin:8px 0 6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;line-height:1.55;resize:vertical}
+.ask .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ask .acts button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.ask .acts button.pri{background:#8a5a00;border-color:#8a5a00;color:#fff}
+.ask .acts button:disabled{opacity:.5;cursor:default}
+.ask-box{border-radius:10px;padding:10px 14px;font-size:14px}
+.ask-box.wait{background:#fffaf0;border:1px solid #f0dcaa}
+.ask-box.done{background:#f2f7ff;border:1px solid #cddcf5}
+.ask-box.done.new{box-shadow:0 0 0 2px #9db8ec}
+.ask-box .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.ask-box .t small{color:var(--sub);font-size:12px}
+.ask-box .new-b{font-size:11px;font-weight:700;color:#fff;background:#2f5fd0;border-radius:999px;padding:0 7px}
+.ask-box p{margin:2px 0 8px;white-space:pre-wrap;max-width:68ch}
+.ask-box p.q{color:var(--sub)}
+.ask-box p.q::before{content:"내 질문: ";font-weight:600}
+.ask-box p.empty{color:var(--sub);font-style:italic}
+.ask-box details{margin:0 0 8px;font-size:13.5px}
+.ask-box details p{margin:4px 0 0}
+.ask-msg{font-size:12.5px;color:#c0392b;margin-left:4px}
+.side a .qm{margin-left:3px;font-size:11px}
+/* 제목 앞 홈 아이콘 */
+h1 .home-a{white-space:nowrap}
+h1 .home-ico{width:1em;height:1em;vertical-align:-0.12em;margin-right:5px}
+/* 제목의 에러 수정 / 추가 요청 표시 */
+h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-right:6px;vertical-align:0.15em}
+h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
+h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
+@media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
+/* 추가 요청 */
+.ln.chg{background:rgba(96,150,240,.22)}
+.ln.chg .no{color:#9cc3f0}
+.bug.req{border-left-color:#9cc3f0}
+.bug.req.solved{border-left-color:#7cc29d}
+.kind.dev{background:#e8f0fd;color:#2f5fd0}
+.kind.biz{background:#f1ecfa;color:#6b4fa0}
+.rq-title{font-weight:600;font-size:15px}
+.rq-pid{background:#e8f0fd!important;color:#2f5fd0!important}
+.bug.req .pname{margin:0 0 10px}
+.bug.req .dim{color:var(--sub);font-size:13px}
+.rq{display:grid;grid-template-columns:4.2em 1fr;gap:10px;padding:10px 14px;margin:10px 0 0;border:1px solid #cddcf5;border-radius:8px 8px 0 0;background:#f4f8ff;font-size:14.5px;line-height:1.65}
+.rq b{color:#2f5fd0}
+.refs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:9px 14px;margin:0 0 10px;border:1px solid #cddcf5;border-top:none;border-radius:0 0 8px 8px;background:#fff;font-size:13.5px}
+.refs b{margin-right:4px}
+.refs a{color:#2f5fd0;text-decoration:none;border:1px solid #cddcf5;border-radius:999px;padding:1px 10px;background:#f4f8ff}
+.refs a:hover{border-color:#2f5fd0}
+.rq-scr ol{margin:4px 0 0;padding-left:20px}.rq-scr li{margin:2px 0}
+.rq-memo{border-top:1px solid #eef0f3;padding:10px 2px}
+.rq-chk{background:#f3faf6;border-radius:8px;padding:8px 14px;margin:8px 0}
+.rq-chk ul{margin:4px 0 0;padding-left:20px}
+.rq-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+/* 오른쪽 */
+.rc{background:none;border:none;border-radius:0;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.rc:last-child{border-bottom:none}
+.rc h4{margin:0 0 8px;font-size:13px;color:var(--tx)}
+.rc ol,.rc ul{padding-left:18px;margin:0;color:var(--sub)}
+.rc li{margin:3px 0}
+.rc li.key{background:none;margin:3px 0;padding:0;color:var(--tx);font-weight:600}
+.rc ul.links{list-style:none;padding:0}
+.rc ul.links a,.rc>a{margin:0;font-weight:500}
+.rc table td{font-size:12.5px}
+@media (max-width:899px){
+  .wrap{display:block;padding:0 12px}
+  .wrap>main{padding-top:16px}
+  section{padding:20px 16px}
+  .bug{padding:14px 14px 8px}
+  body.side-hide .side-in{visibility:visible}
+}
+/* 좁은 화면(사이드바와 본문 820px이 같이 안 들어가는 폭): 사이드바를 접으면 그 자리만큼 본문이 넓어진다.
+   넓은 화면: 본문 폭·위치 고정 */
+@media (min-width:900px) and (max-width:1139px){
+  body.side-hide .wrap{grid-template-columns:0 minmax(0,1fr);padding-left:24px}
+  body.side-hide .side{width:0;border:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 로그인해야 풀 수 있게 */
+body.locked{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(245,246,250,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(28,34,48,.12);word-break:keep-all}
+.gate-box h2{margin:0 0 8px;font-size:19px;text-align:center}
+.gate-box p{margin:0 0 18px;color:var(--sub);font-size:14.5px;line-height:1.6}
+.gate-box .acts{display:flex;gap:8px;justify-content:center}
+.gate-box button,.gate-box a{font:inherit;font-size:14.5px;padding:8px 18px;border-radius:8px;cursor:pointer;text-decoration:none}
+.gate-box button{background:#6b4fa3;border:1px solid #6b4fa3;color:#fff}
+.gate-box a{border:1px solid var(--line);color:var(--tx);background:#fff}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h2>로그인하고 풀어요</h2>
+    <p>문제는 로그인한 사람만 풀 수 있어요.<br>반 번호(G##)와 비밀번호로 로그인해 주세요.</p>
+    <div class="acts"><button type="button" id="gateLogin">로그인</button><a href="index.html">메인으로</a></div>
+  </div>
+</div>
+<header>
+  <div class="top">
+    <button class="tg" id="tg" aria-label="목차">☰</button>
+    <h1><a href="index.html" class="home-a" title="홈으로"><svg class="home-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="home-t">SAP 자습</span></a> · <span class="mode-b mb-req">추가 요청</span>01. 타입 & 변수 선언</h1>
+    <!--PKGNAV--><div class="pkgnav"><span class="pb off">‹</span><details class="pkgdd"><summary>01 패키지 ▾</summary><div class="menu"><a href="REQ_01.html" class=cur><b>01</b>타입 &amp; 변수 선언</a><a href="REQ_02.html"><b>02</b>기본 문법</a><a href="REQ_03.html"><b>03</b>Selection Screen</a><a href="REQ_04.html"><b>04</b>Screen (Module Pool)</a><span><b>05</b>Modulization · 준비 중</span><span><b>06</b>Open SQL · 준비 중</span><span><b>07</b>ALV · 준비 중</span><span><b>08</b>심화 문법 · 준비 중</span><span><b>09</b>Control Framework · 준비 중</span><span><b>10</b>New Syntax · 준비 중</span><span><b>11</b>응용 예제 · 준비 중</span><span><b>99</b>분류전 예제 · 준비 중</span><hr><a href="ABAP_01.html"><b>!</b>이 패키지 에러 수정</a><a href="bugs.html"><b>!</b>에러 수정 목록</a><a href="reqs.html"><b>+</b>추가 요청 목록</a><a href="index.html"><b>⌂</b>홈</a><a href="guide.html"><b>?</b>도움말</a></div></details><a class="pb" href="REQ_02.html" title="다음 패키지">›</a></div><script>document.addEventListener('click',e=>{document.querySelectorAll('.pkgdd[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});</script><!--/PKGNAV-->
+    <label class="me">내 번호 G<input id="num" maxlength="2" placeholder="##"></label>
+        <a class="hlink" href="guide.html">도움말</a>
+    <button class="login" id="loginBtn" type="button">로그인</button><span class="sv" id="saveSt"></span>
+  </div>
+  <nav id="nav"><a href="#reqs">요청<small>5</small></a></nav>
+</header>
+<div class="wrap">
+<aside class="side" id="side"><div class="side-in"><div class="st">01. 타입 &amp; 변수 선언 · 추가 요청</div><div class="sprog" id="prog"></div><div class="grp"><a href="#reqs">요청 과제</a><a class="sub" href="#r00_1">요청 1 · 오늘 날짜를 &quot;YYYY년 MM월 DD일&quot;로 찍기</a><a class="sub" href="#r00_2">요청 2 · 이번 달 1일과 지난달 마지막 날 구하기</a><a class="sub" href="#r00_3">요청 3 · 항공편 정보를 한 줄로 이어 붙이기</a><a class="sub" href="#r00_4">요청 4 · 편명 앞에 0 채우기 (ALPHA 변환)</a><a class="sub" href="#r00_5">요청 5 · 헤더 라인을 Work Area 방식으로 바꾸기</a></div></div><button class="side-tab" id="sideTab" type="button" title="목차 접기"></button></aside>
+<main>
+  <details class="intro" id="intro">
+    <summary><h3>추가 요청 진행 방법 </h3><a class="help" href="guide.html">패키지·프로그램 만드는 법은 도움말에</a></summary>
+    <ol>
+      <li>요청 카드의 <b>내 프로그램</b>을 열어요. 버그 문제를 풀었다면 이미 있는 프로그램이에요. 없으면 만들고, <b>원본 복사</b>로 덮어쓴 뒤 활성화해요.</li>
+      <li>원본을 한 번 실행해서 지금 어떻게 동작하는지 봐요.</li>
+      <li class="key"><b>★ 요청을 읽고, 어디를 고칠지 먼저 정해요.</b> 선언부인지, 이벤트인지, 화면인지. 손대기 전에 메모에 적어 두면 좋아요.</li>
+      <li>📘 참고 자료를 옆에 띄워 두고 직접 만들어요. 막히면 힌트를 하나씩 열어요.</li>
+      <li>실행해서 "완성되면 이렇게"와 같이 나오는지 확인하고, 예시 답안의 <b>확인해 볼 것</b>도 해 봐요.</li>
+      <li>예시 답안과 비교해 봐요. 다르게 만들었어도 요청대로 동작하면 괜찮아요. 다 했으면 요청 제목 옆 <b>풀었음</b>에 체크해요.</li>
+    </ol>
+  </details>
+<section id="reqs"><h2><span class="pid rq-pid">+</span><span>추가 요청</span></h2>
+<p class="desc">버그 문제처럼 원인을 찾는 게 아니라, 요청을 받아 기능을 직접 만들어 보는 과제예요. 정답은 하나가 아니에요. 📘 참고 자료를 옆에 띄워 두고 만들어 보고, 다 만든 뒤에 예시 답안과 비교해 보세요.</p>
+<div class="bug req" id="r00_1">
+<div class="bh"><span class="bn">요청 1</span><span class="kind dev">동료 요청</span><span class="rq-title">오늘 날짜를 &quot;YYYY년 MM월 DD일&quot;로 찍기</span>
+<button class="cp" data-src="o01_09">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_09">YG##_ABAP_01_09</code> <span class="dim">· 09번 「날짜 계산」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o01_09"></div></details>
+<div class="rq"><b>💬 요청</b><span>보고서 머리에 날짜를 &quot;2026년 12월 16일&quot;처럼 찍어야 하는데요, 날짜 변수에서 연·월·일만 따로 떼어 쓰는 방법 좀 넣어 주실 수 있어요? 기존 출력 밑에 한 줄 추가해 주시면 돼요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#s3-7" target="abap_book">3-7 날짜와 시스템 필드 ↗</a><a href="https://jungds.github.io/abap-basic/#s3-6" target="abap_book">3-6 문자열 다루기 ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>(기존 두 줄 아래에)
+2026년 12월 16일</pre></div>
+<details class="hint"><summary>힌트 1</summary><p>날짜 변수는 안이 &quot;20261216&quot; 여덟 글자예요. 변수 뒤에 +시작위치(길이)를 붙이면 일부만 꺼낼 수 있어요. 연도는 gv_date(4), 월은 gv_date+4(2)예요.</p></details><details class="hint"><summary>힌트 2</summary><p>WRITE에서 칸과 칸 사이에 빈칸이 생기면 NO-GAP을 붙여 보세요. 예) WRITE: / gv_date(4) NO-GAP, &#x27;년&#x27;.</p></details><details class="hint"><summary>힌트 3</summary><p>아래쪽 gv_date는 100일을 더한 값이라, 먼저 gv_date = sy-datum. 으로 오늘 날짜를 다시 넣어야 해요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_1" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_1"></div>
+<details class="ans"><summary>예시 답안</summary><p>날짜(TYPE d)는 안쪽이 YYYYMMDD 여덟 글자라서, 오프셋/길이로 원하는 부분만 꺼낼 수 있어요. gv_date(4)는 앞에서 4글자, gv_date+4(2)는 4칸 건너뛰고 2글자, gv_date+6(2)는 6칸 건너뛰고 2글자예요. WRITE는 항목 사이에 빈칸을 하나씩 넣기 때문에, 숫자 바로 뒤에 &quot;년&quot;을 붙이려고 NO-GAP을 썼어요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>날짜를 바꿔서(예: gv_date = &#x27;20240305&#x27;.) 넣어도 &quot;2024년 03월 05일&quot;로 나오는지</li><li>연·월·일 순서와 자릿수를 바꿔 보면서 +4(2), +6(2)가 어디를 가리키는지 디버거로 확인</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_1">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_1" data-chg="18,19,20,21,22"></div></details>
+</div>
+<div class="bug req" id="r00_2">
+<div class="bh"><span class="bn">요청 2</span><span class="kind dev">동료 요청</span><span class="rq-title">이번 달 1일과 지난달 마지막 날 구하기</span>
+<button class="cp" data-src="o01_09">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_09">YG##_ABAP_01_09</code> <span class="dim">· 09번 「날짜 계산」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o01_09"></div></details>
+<div class="rq"><b>💬 요청</b><span>월 마감 조회 조건에 쓰려고 하는데, 오늘 기준으로 &quot;이번 달 1일&quot;하고 &quot;지난달 마지막 날&quot;을 구해 주실 수 있어요? 달마다 마지막 날이 달라서 숫자로 박아 넣으면 안 돼요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#s3-7" target="abap_book">3-7 날짜와 시스템 필드 ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>이번 달 1일    : 2026.12.01
+지난달 마지막 날: 2026.11.30
+(날짜 모양은 사용자 설정에 따라 달라요)</pre></div>
+<details class="hint"><summary>힌트 1</summary><p>날짜 변수의 일(뒤 두 자리)만 &#x27;01&#x27;로 바꾸면 이번 달 1일이 돼요. 오프셋/길이는 값을 꺼낼 때뿐 아니라 넣을 때도 쓸 수 있어요.</p></details><details class="hint"><summary>힌트 2</summary><p>날짜 변수에서 숫자를 빼면 그만큼 하루씩 앞 날짜가 돼요. 이번 달 1일에서 하루를 빼면요?</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_2" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_2"></div>
+<details class="ans"><summary>예시 답안</summary><p>gv_first+6(2) = &#x27;01&#x27;. 처럼 오프셋/길이는 값을 넣을 때도 쓸 수 있어요. 날짜 변수끼리 빼거나 숫자를 빼면 SAP가 달력 기준으로 계산해 주기 때문에, 1일에서 하루를 빼면 28일·30일·31일을 신경 쓰지 않아도 지난달 마지막 날이 나와요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>gv_first = &#x27;20240315&#x27;. 처럼 3월로 바꿔 넣어 보면 지난달 마지막 날이 2024.02.29(윤년)로 나오는지</li><li>1월일 때 지난달이 전년도 12월 31일로 나오는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_2">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_2" data-chg="18,19,20,22,23,24,26,27"></div></details>
+</div>
+<div class="bug req" id="r00_3">
+<div class="bh"><span class="bn">요청 3</span><span class="kind dev">동료 요청</span><span class="rq-title">항공편 정보를 한 줄로 이어 붙이기</span>
+<button class="cp" data-src="o01_02">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_02">YG##_ABAP_01_02</code> <span class="dim">· 02번 「Structure 변수 연습」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o01_02"></div></details>
+<div class="rq"><b>💬 요청</b><span>로그에 남기려고 하는데, 항공사ID / 항공사명 / 항공편을 &quot;KA / 대한항공 / 1234&quot;처럼 한 줄짜리 문자열로 만들어 주실 수 있어요? 값 넣는 부분 바로 아래에서 한 번 찍어 주시면 돼요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#s3-5" target="abap_book">3-5 문자열 이어 붙이기 ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>KA / 대한항공 / 1234
+(그 아래로 기존 출력)</pre></div>
+<details class="hint"><summary>힌트 1</summary><p>여러 값을 이어서 한 변수에 넣는 문장은 CONCATENATE ... INTO ... 예요.</p></details><details class="hint"><summary>힌트 2</summary><p>사이에 구분자를 넣으려면 SEPARATED BY를 써요.</p></details><details class="hint"><summary>힌트 3</summary><p>SEPARATED BY &#x27; / &#x27; 로 하면 뒤쪽 빈칸이 사라져서 &quot;KA /대한항공&quot;처럼 붙어 나와요. 문자 리터럴(&#x27;…&#x27;)은 뒤쪽 빈칸을 무시하거든요. 빈칸까지 살리려면 ` / ` 처럼 백쿼트(`)로 감싸 보세요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_3" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_3"></div>
+<details class="ans"><summary>예시 답안</summary><p>CONCATENATE로 세 필드를 이어 붙이고, SEPARATED BY로 사이에 &quot; / &quot;를 넣었어요. 이때 &#x27; / &#x27; 처럼 작은따옴표로 쓰면 뒤쪽 빈칸이 무시돼서 &quot;KA /대한항공 /1234&quot;가 돼요. 백쿼트(`)로 감싼 문자열은 빈칸을 그대로 지켜요. carrname은 20자리 칸인데 뒤에 남는 빈칸은 CONCATENATE가 알아서 잘라 줘요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>작은따옴표 &#x27; / &#x27; 와 백쿼트 ` / ` 를 바꿔 가며 결과가 어떻게 다른지</li><li>gv_line 길이를 10으로 줄이면 어떻게 잘리는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_3">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_3" data-chg="30,31,32,33,34,35,36,37"></div></details>
+</div>
+<div class="bug req" id="r00_4">
+<div class="bh"><span class="bn">요청 4</span><span class="kind dev">동료 요청</span><span class="rq-title">편명 앞에 0 채우기 (ALPHA 변환)</span>
+<button class="cp" data-src="o01_02">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_02">YG##_ABAP_01_02</code> <span class="dim">· 02번 「Structure 변수 연습」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o01_02"></div></details>
+<div class="rq"><b>💬 요청</b><span>화면에서 편명이 &quot;17&quot;처럼 들어오는데 테이블에는 &quot;0017&quot;로 저장돼 있어서 조회가 안 돼요. 문자 변수에 들어온 편명 앞에 0을 채워서 4자리로 맞춰 주실 수 있어요? 실무에서는 함수 하나로 한다고 들었어요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#sx-E" target="abap_book">부록 E 회사 코드에서 만나는 옛 모양 ↗</a><a href="https://jungds.github.io/abap-basic/#ch10" target="abap_book">10장 모듈화 (Function Module 부르기) ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>(기존 출력 아래에)
+변환 전: 17
+변환 후: 0017</pre></div>
+<details class="hint"><summary>힌트 1</summary><p>앞에 0을 채우는 표준 함수는 CONVERSION_EXIT_ALPHA_INPUT 이에요. 반대로 0을 떼는 건 …_OUTPUT 이에요.</p></details><details class="hint"><summary>힌트 2</summary><p>SE37에서 함수 이름을 넣고 [패턴] 버튼(Ctrl+F6)으로 CALL FUNCTION 문을 넣으면, EXPORTING·IMPORTING 칸이 자동으로 채워져요.</p></details><details class="hint"><summary>힌트 3</summary><p>편명 필드(connid)는 NUMC라서 &#x27;17&#x27;을 넣으면 이미 0017이 돼요. 이번 요청은 문자(c) 변수에 들어온 값을 바꾸는 거예요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_4" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_4"></div>
+<details class="ans"><summary>예시 답안</summary><p>CONVERSION_EXIT_ALPHA_INPUT은 숫자로만 된 값의 앞을 0으로 채워서 변수 길이에 맞춰 줘요. 고객 번호, 자재 번호, 문서 번호처럼 앞에 0이 붙어 저장되는 값을 조회할 때 정말 자주 써요. 화면에 다시 보여 줄 때는 0을 떼는 CONVERSION_EXIT_ALPHA_OUTPUT을 써요. 숫자가 아닌 글자가 섞여 있으면 바꾸지 않고 그대로 둬요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>gv_conn_txt = &#x27;AB&#x27;. 처럼 글자를 넣으면 그대로 나오는지</li><li>CONVERSION_EXIT_ALPHA_OUTPUT으로 다시 17로 돌아오는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_4">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_4" data-chg="66,67,68,69,70,72,73,74,75,76,78"></div></details>
+</div>
+<div class="bug req" id="r00_5">
+<div class="bh"><span class="bn">요청 5</span><span class="kind dev">동료 요청</span><span class="rq-title">헤더 라인을 Work Area 방식으로 바꾸기</span>
+<button class="cp" data-src="o01_04">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_04">YG##_ABAP_01_04</code> <span class="dim">· 04번 「Header Line 있는 Internal Table」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o01_04"></div></details>
+<div class="rq"><b>💬 요청</b><span>이 프로그램 헤더 라인(WITH HEADER LINE) 쓰고 있잖아요. 요즘은 이 방식 안 쓰니까, Work Area를 따로 두는 방식으로 바꿔 주실 수 있어요? 결과는 지금이랑 똑같이 나와야 해요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#s8-2" target="abap_book">8-2 Internal Table ↗</a><a href="https://jungds.github.io/abap-basic/#s8-3" target="abap_book">8-3 APPEND ↗</a><a href="https://jungds.github.io/abap-basic/#s8-4" target="abap_book">8-4 LOOP AT ↗</a><a href="https://jungds.github.io/abap-basic/#sx-E" target="abap_book">부록 E 옛 모양 읽기 ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>지금과 똑같이
+0001   홍길동   010-1111-1111
+가 두 줄 나와요.</pre></div>
+<details class="hint"><summary>힌트 1</summary><p>헤더 라인이 없으면 Internal Table과 같은 모양의 Structure(Work Area)를 따로 선언해야 해요. DATA gs_itab TYPE s_type.</p></details><details class="hint"><summary>힌트 2</summary><p>APPEND itab. 은 APPEND gs_itab TO itab. 으로, LOOP AT itab. 은 LOOP AT itab INTO gs_itab. 으로 바꿔요.</p></details><details class="hint"><summary>힌트 3</summary><p>헤더 라인이 없으면 CLEAR itab. 만으로 표 전체가 지워져요. itab[] 는 더 이상 필요 없어요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_5" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_5"></div>
+<details class="ans"><summary>예시 답안</summary><p>헤더 라인이 있으면 itab 이라는 이름 하나가 표(Internal Table)도 되고 한 줄(Structure)도 돼서 헷갈려요. 그래서 지금은 표와 Work Area를 따로 선언하는 방식만 써요. 바꿀 곳은 네 군데예요. ① WITH HEADER LINE 지우고 Work Area 선언 ② 값 넣는 곳 itab- → gs_itab- ③ APPEND itab. → APPEND gs_itab TO itab. ④ LOOP AT itab. → LOOP AT itab INTO gs_itab. 회사 코드에서는 아직 헤더 라인을 자주 만나니까, 보면 이렇게 바꿔 읽을 수 있으면 돼요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>바꾸기 전과 결과가 똑같이 두 줄 나오는지</li><li>디버거에서 itab 과 gs_itab 을 따로 열어 보면 표와 한 줄이 구분되어 보이는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_5">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_5" data-chg="34,36,37,40,41,46,47,48,54,61,67,68,69,70"></div></details>
+</div>
+</section>
+</main>
+<aside class="rail">
+  <div class="rc"><h4>진행 순서</h4>
+    <ol><li>원본 실행해 보기</li><li class="key">고칠 곳 먼저 정하기</li><li>참고 자료 보며 만들기</li><li>결과 확인</li><li>예시 답안과 비교</li><li class="key">풀었음 체크 <span style="color:#1e9e5a">✓</span></li></ol></div>
+  <div class="rc"><h4>디버거 키</h4>
+    <table><tr><th><kbd>F5</kbd></th><td>한 줄 (FORM 안으로)</td></tr><tr><th><kbd>F6</kbd></th><td>한 줄 (FORM은 한 번에)</td></tr><tr><th><kbd>F7</kbd></th><td>FORM 끝내고 돌아가기</td></tr><tr><th><kbd>F8</kbd></th><td>다음 브레이크포인트까지</td></tr></table>
+    <a href="guide.html#debug">디버깅 도움말</a></div>
+  <div class="rc"><h4>강사님 교재</h4>
+    <ul class="links"><li><a href="https://jungds.github.io/abap-basic/" target="abap_book">ABAP 첫걸음 ↗</a></li><li><a href="https://jungds.github.io/abap-basic/#ch06" target="abap_book">6장 디버거 기초 ↗</a></li><li><a href="https://jungds.github.io/abap-basic/#sx-C" target="abap_book">부록 C 자주 보는 오류 ↗</a></li></ul></div>
+</aside>
+</div>
+<button id="totop">▲ 맨 위로</button>
+
+<script src="auth.js"></script>
+<script>
+const SRC = {"o01_09": "*&---------------------------------------------------------------------*\n*& Report YG##_ABAP_01_09\n*&---------------------------------------------------------------------*\n*& 날짜 변수 선언 및 연습\n*&---------------------------------------------------------------------*\nREPORT yg##_abap_01_09.\n\nDATA gv_date TYPE sy-datum.\n\n\" 오늘날짜를 출력\ngv_date = sy-datum.\nWRITE / gv_date.\n\n\" 100일이 지난 후의 날짜를 출력\ngv_date = gv_date + 100.\nWRITE / gv_date.\n", "o01_02": "*&---------------------------------------------------------------------*\n*& Report YG##_ABAP_01_02\n*&---------------------------------------------------------------------*\n*& Structure 변수 연습\n*&---------------------------------------------------------------------*\nREPORT yg##_abap_01_02.\n\n\n* Structure 타입 선언\nTYPES BEGIN OF ts_flightinfo.\nTYPES   carrid      TYPE s_carr_id.\nTYPES   carrname    TYPE s_carrname.\nTYPES   connid      TYPE s_conn_id.\nTYPES   fldate      TYPE s_date.\nTYPES   percentage  TYPE p LENGTH 3 DECIMALS 2.\nTYPES END OF ts_flightinfo.\n\n\n* Structure 변수 선언 ( 선언할 때 사용된 타입이 Structure 타입이기 때문에 )\nDATA gs_flightinfo TYPE ts_flightinfo.\n\n\n* Structure 변수의 각 Component 별로 값을 기록\ngs_flightinfo-carrid     = 'KA'.\ngs_flightinfo-carrname   = '대한항공'.\ngs_flightinfo-connid     = '1234'.\ngs_flightinfo-fldate     = '20240101'.\ngs_flightinfo-percentage = '97.12'.\n\n\n* Structure 변수의 각 Component 별로 값을 출력\nWRITE /01 '항공사ID:'.\nWRITE  15 gs_flightinfo-carrid.\n\nWRITE /01 '항공사명:'.\nWRITE  15 gs_flightinfo-carrname.\n\nWRITE /01 '항공편:'.\nWRITE  15 gs_flightinfo-connid.\n\nWRITE /01 '출발일자:'.\nWRITE  15 gs_flightinfo-fldate.\n\nWRITE /01 '예약율:'.\nWRITE  15 gs_flightinfo-percentage.\n\n\nULINE.\n\n\n* Structure 변수를 초기화하면, Structure 변수의 모든 Component의 값이 전부 초기화된다.\nCLEAR gs_flightinfo.\n\n* 초기화된 Structure 변수의 각 Component 별로 값을 출력\nWRITE /01 '항공사ID:'.\nWRITE  15 gs_flightinfo-carrid.\nWRITE /01 '항공사명:'.\nWRITE  15 gs_flightinfo-carrname.\nWRITE /01 '항공편:'.\nWRITE  15 gs_flightinfo-connid.\nWRITE /01 '출발일자:'.\nWRITE  15 gs_flightinfo-fldate.\nWRITE /01 '예약율:'.\nWRITE  15 gs_flightinfo-percentage.\n", "o01_04": "*&---------------------------------------------------------------------*\n*& Report YG##_ABAP_01_04\n*&---------------------------------------------------------------------*\n*& Internal Table 연습 - Local Table Type, Header Line\n*&---------------------------------------------------------------------*\nREPORT yg##_abap_01_04.\n\n\n* Local Table Type 이용한 Internal Table 생성\n* Header Line 있는 경우\n* 임의의 데이터를 Internal Table에 추가 및 출력\n\n* Local Type 중 Structure Type을 선언\nTYPES BEGIN OF s_type.\nTYPES   num   TYPE c LENGTH 06.\nTYPES   name  TYPE c LENGTH 10.\nTYPES   phone TYPE c LENGTH 15.\nTYPES END OF s_type.\n\n* Chained Statement 사용해서 깔끔하게 표현하기\nTYPES: BEGIN OF s_type_2,\n         num   TYPE c LENGTH 06,\n         name  TYPE c LENGTH 10,\n         phone TYPE c LENGTH 15,\n       END OF s_type_2.\n\n\n* Header Line을 가진 Internal Table 선언\nDATA itab TYPE STANDARD TABLE OF s_type\n\n               \" Internal Table의 Key Field 지정\n               \" 위에서 지정된 타입( S_TYPE을 사용함 )에 존재하는 필드만 선택이 가능함\n               \" 3개 필드 중 데이터 구별이 가능하면서 가장 적은 개수의 필드로 구성하는 게 베스트다.\n               WITH NON-UNIQUE KEY num\n\n               \" 동일한 이름의 Structure 변수도 생성시키는 옵션\n               WITH HEADER LINE.\n\n\nCLEAR itab.   \" Structure 변수 초기화\nCLEAR itab[]. \" Internal Table 변수 초기화\n\n\n* - 을 가운데 둘 경우\n* 좌측은 Structure, 우측은 그 Structure의 필드\nitab-num   = '0001'.\nitab-name  = '홍길동'.\nitab-phone = '010-1111-1111'.\n\n* 위와 같이 데이터가 저장된 Structure를\n* Internal Table에 한 줄 추가하고 싶을 때\n* APPEND 또는 INSERT 키워드를 사용할 수 있다.\n\nAPPEND itab. \" Structure ITAB에 있는 한 줄을 Internal Table ITAB의 마지막에 한 줄 추가하게 된다.\n\n* 현재 ITAB에는\n* NUM   에는 '0001'          이\n* NAME  에는 '홍길동'        이\n* PHONE 에는 '010-1111-1111' 이 저장되어 있다.\n* 이 상황에서 한번 더 APPEND를 실행하면 '0001' / 홍길동 / '010-1111-1111'이 두 줄이 된다.\nAPPEND itab.\n\n\n* ITAB에 있는 모든 정보를 출력하고 싶을 때\n* WRITE 문을 이용하는 방법\n\nLOOP AT itab. \" ITAB 에서 Structure로 한줄씩\n  WRITE / itab-num. \" 여기서의 ITAB은 Structure\n  WRITE   itab-name.\n  WRITE   itab-phone.\n  ULINE.\nENDLOOP.\n"};      // 원본·Flow Logic 전체
+const PATCH = {"r00_1": {"b": "o01_09", "p": [[17, 0, ["\" 동료 요청: 오늘 날짜를 'YYYY년 MM월 DD일'로 출력", "gv_date = sy-datum.", "WRITE: / gv_date(4)   NO-GAP, '년',", "         gv_date+4(2) NO-GAP, '월',", "         gv_date+6(2) NO-GAP, '일'.", ""]]]}, "r00_2": {"b": "o01_09", "p": [[17, 0, ["\" 동료 요청: 이번 달 1일, 지난달 마지막 날", "DATA gv_first     TYPE sy-datum.", "DATA gv_prev_last TYPE sy-datum.", "", "gv_first = sy-datum.", "gv_first+6(2) = '01'.          \" 일(뒤 두 자리)만 01로 바꾼다", "gv_prev_last = gv_first - 1.   \" 1일에서 하루를 빼면 지난달 마지막 날", "", "WRITE: / '이번 달 1일    :', gv_first.", "WRITE: / '지난달 마지막 날:', gv_prev_last.", ""]]]}, "r00_3": {"b": "o01_02", "p": [[28, 0, ["", "* 동료 요청: 항공사ID / 항공사명 / 항공편을 한 줄로", "DATA gv_line TYPE c LENGTH 60.", "CONCATENATE gs_flightinfo-carrid", "            gs_flightinfo-carrname", "            gs_flightinfo-connid", "       INTO gv_line SEPARATED BY ` / `.", "WRITE / gv_line.", "ULINE."]]]}, "r00_4": {"b": "o01_02", "p": [[65, 0, ["ULINE.", "* 동료 요청: 문자로 들어온 편명 앞에 0 채우기", "DATA gv_conn_txt TYPE c LENGTH 4.", "gv_conn_txt = '17'.", "WRITE: / '변환 전:', gv_conn_txt.", "", "CALL FUNCTION 'CONVERSION_EXIT_ALPHA_INPUT'", "  EXPORTING", "    input  = gv_conn_txt", "  IMPORTING", "    output = gv_conn_txt.", "", "WRITE: / '변환 후:', gv_conn_txt.", ""]]]}, "r00_5": {"b": "o01_04", "p": [[33, 1, ["               WITH NON-UNIQUE KEY num."]], [35, 2, ["* 헤더 라인 대신 Work Area(한 줄짜리 Structure 변수)를 따로 선언", "DATA gs_itab TYPE s_type."]], [39, 2, ["CLEAR gs_itab. \" Work Area 초기화", "CLEAR itab.    \" Internal Table 초기화 (헤더 라인이 없으니 이것만으로 표 전체가 지워짐)"]], [45, 3, ["gs_itab-num   = '0001'.", "gs_itab-name  = '홍길동'.", "gs_itab-phone = '010-1111-1111'."]], [53, 1, ["APPEND gs_itab TO itab. \" Work Area GS_ITAB에 있는 한 줄을 Internal Table ITAB의 마지막에 한 줄 추가하게 된다."]], [60, 1, ["APPEND gs_itab TO itab."]], [66, 4, ["LOOP AT itab INTO gs_itab. \" ITAB에서 GS_ITAB으로 한 줄씩", "  WRITE / gs_itab-num.", "  WRITE   gs_itab-name.", "  WRITE   gs_itab-phone."]]]}};    // 문제마다 원본에서 바뀐 줄만
+function rawSrc(key){
+  if(SRC[key] !== undefined) return SRC[key];
+  const p = PATCH[key]; const lines = SRC[p.b].split('\n');
+  for(let i = p.p.length - 1; i >= 0; i--){ const [at, del, add] = p.p[i]; lines.splice(at, del, ...add); }
+  return lines.join('\n');
+}
+// ABAP 글자 색칠 (build.py의 hl_code와 같은 규칙)
+const KW = new Set('REPORT TYPES TYPE DATA PARAMETERS SELECTION-SCREEN SKIP LIKE TABLES BEGIN OF END LENGTH DECIMALS WRITE ULINE CLEAR SELECT FROM INTO TABLE LOOP AT ENDLOOP APPEND INSERT INDEX READ WITH KEY MODIFY IF ELSE ENDIF EQ NE CASE WHEN ENDCASE PERFORM FORM ENDFORM CALL METHOD EXPORTING IMPORTING CHANGING TRY CATCH ENDTRY MESSAGE START-OF-SELECTION INITIALIZATION TYPE-POOLS CONSTANTS VALUE STANDARD SORTED UNIQUE NON-UNIQUE HEADER LINE OCCURS CORRESPONDING FIELDS FORMAT COLOR RESET INTENSIFIED OFF FIRST LAST ENDAT REF TO AS ICON CHECKBOX RADIOBUTTON GROUP CURRENCY BREAK-POINT TO'.split(' '));
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+function hlLine(line){
+  if(line.startsWith('*')) return '<span class="c">'+esc(line)+'</span>';
+  const flush = b => b.split(/([A-Za-z_][A-Za-z0-9_\-]*)/).map(p => KW.has(p.toUpperCase()) ? '<span class="k">'+esc(p)+'</span>' : esc(p)).join('');
+  let out = '', buf = '', i = 0; const n = line.length;
+  while(i < n){
+    const ch = line[i];
+    if(ch === "'"){
+      let j = i + 1;
+      while(j < n){ if(line[j] === "'"){ if(j+1 < n && line[j+1] === "'"){ j += 2; continue; } break; } j++; }
+      out += flush(buf); buf = ''; out += '<span class="s">'+esc(line.slice(i, j+1))+'</span>'; i = j + 1;
+    } else if(ch === '"'){
+      out += flush(buf); buf = ''; out += '<span class="c">'+esc(line.slice(i))+'</span>'; i = n;
+    } else { buf += ch; i++; }
+  }
+  return out + flush(buf);
+}
+function renderCode(el){
+  const cid = el.dataset.cid;
+  const lines = getSrc(cid).replace(/\n+$/,'').split('\n');
+  const chg = new Set((el.dataset.chg || '').split(',').filter(Boolean).map(Number));   // 추가 요청 예시 답안: 바뀐 줄
+  el.innerHTML = lines.map((l,i) => '<div class="ln'+(chg.has(i+1)?' chg':'')+'" id="'+cid+'-L'+(i+1)+'"><span class="no">'+(i+1)+'</span><span class="tx">'+(hlLine(l) || ' ')+'</span></div>').join('');
+  el.dataset.done = '1';
+}
+function renderIn(d){ d.querySelectorAll(':scope > .code').forEach(el => { if(!el.dataset.done) renderCode(el); }); }
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){} if(typeof cloudTouch==='function') cloudTouch(k);},
+  put(k,v){try{localStorage.setItem(k,v)}catch(e){}},          // 서버에서 받은 값 넣기 (다시 올리지 않음)
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const numEl = document.getElementById('num');
+const named = [...document.querySelectorAll('.nm')];
+named.forEach(el => el.dataset.orig = el.innerHTML);
+function applyNum(){
+  const n = numEl.value.trim();
+  named.forEach(el => {
+    el.innerHTML = n ? el.dataset.orig.replaceAll('YG##','YG'+n).replaceAll('yg##','yg'+n) : el.dataset.orig;
+  });
+  document.querySelectorAll('.code[data-done]').forEach(renderCode);   // 이미 펼친 소스는 새 번호로 다시 그림
+}
+numEl.value = store.get('ss_num') || '';
+numEl.addEventListener('input', () => { numEl.value = numEl.value.replace(/\D/g,''); store.set('ss_num', numEl.value); applyNum(); });
+applyNum();
+
+function getSrc(key){
+  const n = numEl.value.trim();
+  let s = rawSrc(key);
+  return n ? s.replaceAll('YG##','YG'+n).replaceAll('yg##','yg'+n) : s;
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ok=document.execCommand('copy')}catch(_){}
+    ta.remove(); return ok;
+  }
+}
+document.querySelectorAll('.cp').forEach(b => b.addEventListener('click', async ev => {
+  ev.preventDefault(); ev.stopPropagation();
+  const ok = await copyText(getSrc(b.dataset.src));
+  const t = b.textContent; b.textContent = ok ? '복사됨' : '복사 실패'; b.classList.add('done');
+  setTimeout(()=>{ b.textContent = t; b.classList.remove('done'); }, 1200);
+}));
+
+// 풀었음 체크
+const bugs = [...document.querySelectorAll('.bug')];
+const progEl = document.getElementById('prog');
+function updProg(){
+  const n = bugs.filter(b=>b.classList.contains('solved')).length;
+  progEl.innerHTML = `${n} / 5 해결<div class="bar"><i style="width:${Math.round(n*100/5)}%"></i></div>`;
+}
+bugs.forEach(b => {
+  const key = 'ss_solved_01_' + b.id;
+  const lab = document.createElement('label'); lab.className='chk';
+  const cb = document.createElement('input'); cb.type='checkbox';
+  cb.checked = store.get(key) === '1';
+  const sideA=()=>document.querySelector('.side a[href="#'+b.id+'"]');
+  const sync=()=>{ b.classList.toggle('solved', cb.checked); const a=sideA(); if(a) a.classList.toggle('ok', cb.checked); };
+  b._reload=()=>{ cb.checked = store.get(key) === '1'; sync(); };
+  sync();
+  cb.addEventListener('change', ()=>{ store.set(key, cb.checked?'1':'0'); sync(); updProg(); });
+  lab.append(cb, '풀었음');
+  b.querySelector('.bh').insertBefore(lab, b.querySelector('.bh .cp'));
+});
+updProg();
+
+// ---- 예상해 보기 메모 ----
+const PICK = {};
+function judge(box){
+  const a = PICK[box.dataset.k]; const st = box.querySelector('.gstat');
+  const l = box.querySelector('[data-g="l"] .chip.on'), t = box.querySelector('[data-g="t"] .chip.on');
+  const sm = box.closest('details').querySelector('summary');
+  sm.classList.remove('hit');
+  document.querySelectorAll('.side a[href="#'+box.closest('.bug').id+'"]').forEach(x=>x.classList.remove('hit'));
+  if(!a || !l || !t){ st.className='gstat'; st.textContent=''; return; }
+  const L=l.dataset.v, T=t.dataset.v;
+  const atL = a.filter(x=>x.l.includes(L));           // 이 위치를 정답으로 보는 시각들
+  const okL = atL.length>0;
+  const okT = okL ? atL.some(x=>x.t.includes(T)) : a.some(x=>x.t.includes(T));
+  sm.classList.toggle('hit', okL && okT);
+  document.querySelectorAll('.side a[href="#'+box.closest('.bug').id+'"]').forEach(x=>x.classList.toggle('hit', okL && okT));
+  if(okL && okT){ st.className='gstat ok'; st.textContent='🎯 핵심 단서를 짚었어요!'; }
+  else if(okL){ st.className='gstat part'; st.textContent='📍 위치는 맞았어요. 실수 종류를 다시 생각해 보세요.'; }
+  else if(okT){ st.className='gstat part'; st.textContent='🧩 실수 종류는 맞았어요. 위치를 다시 생각해 보세요.'; }
+  else { st.className='gstat part'; st.textContent='🤔 둘 다 다시 생각해 보세요.'; }
+}
+document.querySelectorAll('.pick').forEach(box=>{
+  const k = 'ss_pick_01_' + box.dataset.k;
+  const saved = (store.get(k)||'|').split('|');
+  box.querySelectorAll('.chips').forEach((g,i)=>{
+    g.querySelectorAll('.chip').forEach(c=>{
+      if(c.dataset.v === saved[i]) c.classList.add('on');
+      c.addEventListener('click',()=>{
+        g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===c));
+        const v = [...box.querySelectorAll('.chips')].map(gg=>{const o=gg.querySelector('.chip.on'); return o?o.dataset.v:'';});
+        store.set(k, v.join('|')); judge(box);
+      });
+    });
+  });
+  box._reload=()=>{
+    const sv=(store.get(k)||'|').split('|');
+    box.querySelectorAll('.chips').forEach((g,i)=>g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.v===sv[i])));
+    judge(box);
+  };
+  judge(box);
+});
+document.querySelectorAll('.memo textarea').forEach(ta=>{
+  const k='ss_guess_01_'+ta.dataset.k;
+  ta.value=store.get(k)||'';
+  ta.addEventListener('input',()=>store.set(k,ta.value));
+  ta._reload=()=>{ ta.value=store.get(k)||''; };
+});
+function reloadAll(){
+  bugs.forEach(b=>b._reload());
+  document.querySelectorAll('.pick').forEach(b=>b._reload());
+  document.querySelectorAll('.memo textarea').forEach(t=>t._reload());
+  updProg();
+}
+
+
+// ---- 사이드바 / 맨 위로 ----
+(function(){
+  const hdr=document.querySelector('header');
+  const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');
+  setH(); addEventListener('resize',setH);
+  const side=document.getElementById('side');
+  document.getElementById('tg').addEventListener('click',()=>document.body.classList.toggle('side-open'));
+  // 넓은 화면: 목차 접기/펴기
+  const tab=document.getElementById('sideTab');
+  const setHide=h=>{ document.body.classList.toggle('side-hide',h); tab.title=h?'목차 펴기':'목차 접기'; };
+  // 페이지를 열 때는 항상 펼친 상태로 시작 (접은 건 그 페이지에서만)
+  setHide(false);
+  tab.addEventListener('click',()=>{ setHide(!document.body.classList.contains('side-hide')); });
+  side.addEventListener('click',e=>{ if(e.target.closest('a')) document.body.classList.remove('side-open'); });
+  const top=document.getElementById('totop');
+  addEventListener('scroll',()=>top.classList.toggle('show',scrollY>400),{passive:true});
+  top.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+  // 현재 위치 표시
+  const sl=[...side.querySelectorAll('a')];
+  const targets=sl.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  function mark(){
+    const y=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+100;
+    let curMain=null,curSub=null;
+    targets.forEach(t=>{ if(t.getBoundingClientRect().top-y<=0){ if(t.tagName==='SECTION') {curMain=t.id; curSub=null;} else curSub=t.id; } });
+    if(!curMain && targets[0]) curMain=targets[0].id;
+    // 맨 아래까지 내렸으면 마지막 항목들은 기준선까지 올라오지 못하니, 화면에 보이는 마지막 항목을 현재 위치로 본다
+    if(innerHeight+scrollY >= document.documentElement.scrollHeight-4){
+      targets.forEach(t=>{ if(t.getBoundingClientRect().top < innerHeight-80){ if(t.tagName==='SECTION'){curMain=t.id;curSub=null;} else curSub=t.id; } });
+      const box=side.querySelector('.side-in'); if(box) box.scrollTop=box.scrollHeight;
+    }
+    sl.forEach(a=>{const id=a.getAttribute('href').slice(1); a.classList.toggle('on', id===curMain || id===curSub);});
+    document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curMain));
+    // 본문을 따라 목차도 스크롤: 지금 보고 있는 항목이 목차 밖으로 나가면 목차를 그쪽으로 옮긴다
+    const box=side.querySelector('.side-in'), cur=side.querySelector('a.sub.on')||side.querySelector('a.on');
+    if(box && cur && box.offsetParent!==null){
+      const br=box.getBoundingClientRect(), cr=cur.getBoundingClientRect();
+      if(cr.top < br.top+40 || cr.bottom > br.bottom-40) box.scrollTop += (cr.top - br.top) - box.clientHeight/3;
+    }
+  }
+  addEventListener('scroll',mark,{passive:true}); mark();
+})();
+
+// ---- 이름 클릭 복사 ----
+document.addEventListener('click', async e => {
+  const el = e.target.closest('.nm'); if(!el) return;
+  const t = el.textContent.trim();
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch(__){} ta.remove(); }
+  el.classList.add('copied'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('copied'),1000);
+});
+
+// 다른 문제를 열거나 고르면, 나머지 문제의 펼친 부분은 접는다
+function foldOthers(cur){
+  const top = cur ? cur.getBoundingClientRect().top : 0;
+  document.querySelectorAll('.bug').forEach(b=>{
+    if(b===cur) return;
+    b.querySelectorAll('details[open]').forEach(d=>d.open=false);
+  });
+  if(cur){ const d = cur.getBoundingClientRect().top - top; if(d) window.scrollBy(0, d); }
+}
+document.querySelectorAll('.bug details').forEach(d=>{
+  d.addEventListener('toggle',()=>{ if(d.open) foldOthers(d.closest('.bug')); });
+});
+document.querySelectorAll('.side a, .rail a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    const id=(a.getAttribute('href')||'').slice(1); const b=id && document.getElementById(id);
+    if(b && b.classList.contains('bug')) foldOthers(b);
+  }, true);
+});
+
+// 화면 그림: 클릭하면 팝업으로 크게 보기 (ESC·바깥 클릭으로 닫기, ←/→로 같은 프로그램 그림 넘기기)
+(function(){
+  const lb=document.createElement('div'); lb.className='lb';
+  lb.innerHTML='<button class="x" title="닫기 (ESC)">✕</button><button class="pv" title="이전 (←)">‹</button><button class="nx" title="다음 (→)">›</button><img alt=""><div class="cap"></div>';
+  document.body.appendChild(lb);
+  const img=lb.querySelector('img'), cap=lb.querySelector('.cap');
+  let list=[], i=0;
+  function show(){
+    const a=list[i]; img.src=a.getAttribute('href');
+    cap.textContent=a.closest('figure').querySelector('figcaption').textContent;
+    if(list.length>1){ const s=document.createElement('span'); s.textContent=(i+1)+' / '+list.length; cap.appendChild(s); }
+    lb.querySelector('.pv').style.display=lb.querySelector('.nx').style.display=list.length>1?'':'none';
+  }
+  function close(){ lb.classList.remove('on'); img.removeAttribute('src'); }
+  const step=d=>{ i=(i+d+list.length)%list.length; show(); };
+  document.querySelectorAll('.shots figure a').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0) return;   // Ctrl+클릭은 예전처럼 새 탭
+      e.preventDefault();
+      list=[...a.closest('.shotgrid').querySelectorAll('figure a')]; i=list.indexOf(a);
+      show(); lb.classList.add('on');
+    });
+  });
+  lb.addEventListener('click',e=>{ if(e.target===lb||e.target.classList.contains('x')) close(); });
+  lb.querySelector('.pv').addEventListener('click',e=>{e.stopPropagation();step(-1);});
+  lb.querySelector('.nx').addEventListener('click',e=>{e.stopPropagation();step(1);});
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('on')) return;
+    if(e.key==='Escape') close(); else if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1);
+  });
+})();
+
+// 진행 방법: 접은 상태 기억
+(function(){ const d=document.getElementById('intro'); if(!d) return;
+  if(store.get('ss_intro_closed')==='0') d.open=true;   // 기본은 접힘. 펼쳐 둔 적이 있으면 펼친다
+  d.addEventListener('toggle',()=>store.put('ss_intro_closed', d.open?'0':'1')); })();
+// 소스는 펼칠 때 처음 그린다
+document.querySelectorAll('details').forEach(d => {
+  if(d.querySelector(':scope > .code')){
+    d.addEventListener('toggle', () => { if(d.open) renderIn(d); });
+    if(d.open) renderIn(d);
+  }
+});
+
+// ---- 로그인하면 서버에도 저장 (로그인 창은 auth.js) ----
+const PKG = '01';
+const K_SOLVED = 'ss_solved_'+PKG+'_', K_PICK = 'ss_pick_'+PKG+'_', K_MEMO = 'ss_guess_'+PKG+'_';
+const cloud = { queue: new Set(), timer: null };
+const saveSt = document.getElementById('saveSt');
+function setSt(t, err){ saveSt.textContent = t; saveSt.classList.toggle('err', !!err); }
+function bugOf(k){
+  for(const p of [K_SOLVED, K_PICK, K_MEMO]) if(k.startsWith(p)) return k.slice(p.length);
+  return null;
+}
+function itemOf(id){
+  const sm = document.querySelector('#'+id+' .guess summary');
+  return { bug:id, solved: store.get(K_SOLVED+id)==='1', pick: store.get(K_PICK+id)||'',
+           hit: !!(sm && sm.classList.contains('hit')), memo: (store.get(K_MEMO+id)||'').slice(0,2000) };
+}
+function hasLocal(id){ const it=itemOf(id); return it.solved || it.pick.replace('|','') || it.memo; }
+function cloudTouch(k){
+  if(!SS.token) return;
+  const id = bugOf(k); if(!id) return;
+  cloud.queue.add(id); setSt('저장 중…');
+  clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudFlush, k.startsWith(K_MEMO) ? 1500 : 600);
+}
+async function cloudFlush(keepalive){
+  if(!SS.token || !cloud.queue.size) return;
+  const ids = [...cloud.queue]; cloud.queue.clear();
+  try{
+    await SS.rpc('ss_save', {p_token:SS.token, p_pkg:PKG, p_items: ids.map(itemOf)}, keepalive);
+    setSt('저장됨 ✓');
+  }catch(e){
+    ids.forEach(x=>cloud.queue.add(x));
+    if(/NOT_LOGGED_IN/.test(e.message)){ SS.logoutLocal(); setSt('로그인이 풀렸어요', true); return; }
+    setSt('저장 실패 · 다시 시도할게요', true);
+    clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudFlush, 5000);
+  }
+}
+SS.beforeLogout = () => cloudFlush();
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') cloudFlush(true); });
+// 서버 기록을 받아 화면에 반영. 서버에 없는 이 기기 기록은 올린다
+async function cloudLoad(){
+  if(!SS.token) return;
+  setSt('불러오는 중…');
+  let rows;
+  try{ rows = await SS.rpc('ss_load', {p_token:SS.token, p_pkg:PKG}); }
+  catch(e){
+    if(/NOT_LOGGED_IN/.test(e.message)){ SS.logoutLocal(); setSt('다시 로그인해 주세요', true); }
+    else setSt('불러오기 실패', true);
+    return;
+  }
+  const got = new Set();
+  rows.forEach(r=>{
+    if(!document.getElementById(r.bug)) return;
+    got.add(r.bug);
+    store.put(K_SOLVED+r.bug, r.solved ? '1' : '0');
+    if(r.pick) store.put(K_PICK+r.bug, r.pick); else store.del(K_PICK+r.bug);
+    if(r.memo) store.put(K_MEMO+r.bug, r.memo); else store.del(K_MEMO+r.bug);
+  });
+  reloadAll();
+  bugs.forEach(b=>{ if(!got.has(b.id) && hasLocal(b.id)) cloud.queue.add(b.id); });
+  if(cloud.queue.size) await cloudFlush(); else setSt('불러옴 ✓');
+}
+let wasIn = !!SS.token;
+SS.onChange(()=>{ if(SS.token && !wasIn){ reloadAll(); cloudLoad(); } if(!SS.token){ setSt(''); reloadAll(); } wasIn = !!SS.token; });
+cloudLoad();
+// ---- 이해가 안 돼요 (질문 남기기) ----
+const Q = {};            // 문제 id → 내 질문
+const asks = [...document.querySelectorAll('.ask')];
+let qReady = true;       // 서버에 질문 기능이 없으면 false (숨김)
+const qEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qTime = t => t ? new Date(t).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+const qSeenObs = 'IntersectionObserver' in window ? new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  const id = e.target.closest('.ask').dataset.k, q = Q[id];
+  qSeenObs.unobserve(e.target);
+  if(!q || q.seen || !SS.token) return;
+  setTimeout(()=>{   // 잠깐이라도 보이고 나서 읽음 처리
+    q.seen = true; e.target.classList.remove('new'); const nb = e.target.querySelector('.new-b'); if(nb) nb.remove(); qSide(id);
+    SS.rpc('ss_q_seen', {p_token:SS.token, p_pkg:PKG, p_bug:id}).catch(()=>{});
+  }, 1200);
+}), {threshold:.6}) : null;
+function qSide(id){
+  const a = document.querySelector('.side a[href="#'+id+'"]'); if(!a) return;
+  let m = a.querySelector('.qm'); const q = Q[id];
+  const t = !q ? '' : q.open ? '🙋' : '💬';
+  if(!t){ if(m) m.remove(); return; }
+  if(!m){ m = document.createElement('span'); m.className = 'qm'; a.append(m); }
+  m.textContent = t; m.title = q.open ? '질문 남김 · 답변 기다리는 중' : '답변 왔어요';
+}
+function drawAsk(box, mode){
+  const id = box.dataset.k, q = Q[id];
+  box.hidden = !qReady;
+  if(mode === 'edit'){
+    box.innerHTML = `<div class="ask-row"><b>🙋 질문 남기기</b><small>관리자가 보고 이 자리에 답을 달아 줘요.</small></div>
+      <textarea maxlength="1000" placeholder="어디가 이해가 안 되는지 적어 주세요. 비워 두고 보내도 '이 문제 어려웠다'는 표시는 남아요."></textarea>
+      <div class="acts"><button type="button" class="pri" data-a="send">보내기</button><button type="button" data-a="cancel">취소</button><span class="ask-msg"></span></div>`;
+    const ta = box.querySelector('textarea'); ta.value = q ? q.body : ''; ta.focus();
+    return;
+  }
+  if(!q){
+    box.innerHTML = `<div class="ask-row"><button type="button" class="ask-btn" data-a="edit">🙋 이해가 안 돼요</button><small>모르는 부분을 남겨 두면 나중에 설명해 드려요.</small></div>`;
+  }else if(q.open){
+    const prev = q.answer ? `<details><summary>이전 답변 보기</summary><p>${qEsc(q.answer)}</p></details>` : '';
+    box.innerHTML = `<div class="ask-box wait"><div class="t"><b>🙋 질문 남김</b><small>${qTime(q.asked_at)} · 답변 기다리는 중</small></div>
+      ${q.body ? `<p>${qEsc(q.body)}</p>` : '<p class="empty">내용 없이 표시만 남겼어요.</p>'}${prev}
+      <div class="acts"><button type="button" data-a="edit">고치기</button><button type="button" data-a="del">지우기</button><span class="ask-msg"></span></div></div>`;
+  }else{
+    box.innerHTML = `<div class="ask-box done${q.seen ? '' : ' new'}"><div class="t"><b>💬 답변</b>${q.seen ? '' : '<span class="new-b">새 답변</span>'}<small>${qTime(q.answered_at)}</small></div>
+      ${q.body ? `<p class="q">${qEsc(q.body)}</p>` : ''}<p>${qEsc(q.answer)}</p>
+      <div class="acts"><button type="button" data-a="edit">다시 질문하기</button><button type="button" data-a="del">지우기</button><span class="ask-msg"></span></div></div>`;
+    if(!q.seen && qSeenObs) qSeenObs.observe(box.querySelector('.ask-box'));
+  }
+}
+function qDrawAll(){ asks.forEach(b=>{ drawAsk(b); qSide(b.dataset.k); }); }
+asks.forEach(box=>box.addEventListener('click', async e=>{
+  const b = e.target.closest('button[data-a]'); if(!b) return;
+  const id = box.dataset.k, a = b.dataset.a, msg = () => box.querySelector('.ask-msg');
+  if(a === 'edit'){ if(!SS.token){ SS.openLogin && SS.openLogin(); return; } drawAsk(box, 'edit'); return; }
+  if(a === 'cancel'){ drawAsk(box); return; }
+  if(!SS.token){ SS.openLogin && SS.openLogin(); return; }
+  box.querySelectorAll('button').forEach(x=>x.disabled = true);
+  try{
+    if(a === 'send'){
+      const body = box.querySelector('textarea').value.trim().slice(0, 1000);
+      await SS.rpc('ss_q_ask', {p_token:SS.token, p_pkg:PKG, p_bug:id, p_body:body});
+      const old = Q[id] || {};
+      Q[id] = {...old, body, asked_at:new Date().toISOString(), open:true};
+    }
+    if(a === 'del'){
+      if(!confirm('이 질문을 지울까요?' + (Q[id] && Q[id].answer ? '\n받은 답변도 같이 지워져요.' : ''))) { box.querySelectorAll('button').forEach(x=>x.disabled = false); return; }
+      await SS.rpc('ss_q_delete', {p_token:SS.token, p_pkg:PKG, p_bug:id});
+      delete Q[id];
+    }
+    drawAsk(box); qSide(id);
+  }catch(err){
+    box.querySelectorAll('button').forEach(x=>x.disabled = false);
+    if(/NOT_LOGGED_IN/.test(err.message)){ SS.logoutLocal(); return; }
+    const m = msg(); if(m) m.textContent = '보내지 못했어요. 잠시 뒤에 다시 눌러 주세요.';
+  }
+}));
+async function qLoad(){
+  Object.keys(Q).forEach(k=>delete Q[k]);
+  if(SS.token){
+    try{ (await SS.rpc('ss_q_mine', {p_token:SS.token, p_pkg:PKG})).forEach(q=>{ Q[q.bug] = q; }); qReady = true; }
+    catch(e){
+      if(/NOT_LOGGED_IN/.test(e.message)) SS.logoutLocal();
+      else if(/could not find|does not exist|schema cache/i.test(e.message)) qReady = false;   // 아직 3_questions.sql 을 안 돌림
+    }
+  }
+  qDrawAll();
+  // 메인 페이지의 질문 바로가기로 들어왔으면, 답변을 그린 뒤 그 문제로 다시 맞춘다
+  if(!qLoad.done && /^#b\d{2}_\d+$/.test(location.hash)){ const t = document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }
+  qLoad.done = true;
+}
+let qWasIn = !!SS.token;
+SS.onChange(()=>{ if(!!SS.token !== qWasIn){ qWasIn = !!SS.token; qLoad(); } });
+qLoad();
+// ---- 로그인해야 풀 수 있게 ----
+function gateSync(){
+  const on = !SS.token;
+  document.getElementById('gate').hidden = !on;
+  document.body.classList.toggle('locked', on);
+}
+document.getElementById('gateLogin').addEventListener('click', ()=>SS.openLogin && SS.openLogin());
+SS.onChange(gateSync);
+gateSync();
+</script>
+</body>
+</html>

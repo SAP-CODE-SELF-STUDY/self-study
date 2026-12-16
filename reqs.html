@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP 자습</title>
+<style>
+body{margin:0;background:#f5f6fa;color:#1f2430;font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 60px}
+@media (min-width:1000px){main{max-width:1040px;padding:32px 24px 60px}}
+@media (min-width:1000px){.mine .pg{grid-template-columns:repeat(4,1fr)}}
+h1{font-size:20px;margin:0 0 4px}
+p{color:#5b6474;margin:0 0 16px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li a,li span{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#fff;border:1px solid #e2e5ea;border-radius:8px;color:inherit;text-decoration:none}
+li a:hover{border-color:#2f5fd0}
+li span{color:#9aa2b1}
+b{min-width:28px}
+small{margin-left:auto;font-size:12px;color:#9aa2b1}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 4px}.top h1{margin:0;flex:1}
+.mine [hidden]{display:none!important}
+.hl{color:#1f2430;background:#fdf0c4;padding:1px 4px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mine{background:#fff;border:1px solid #e2e5ea;border-radius:10px;padding:12px 16px;margin:0 0 16px}
+.mine h2{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}.mine h2 small{margin:0;font-weight:400}.mine h2 .more{margin-left:auto;font-size:13px;font-weight:500;color:#6b4fa0;text-decoration:none}
+.mine .off{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#5b6474;font-size:14px}
+.mine .off button{font:inherit;font-size:13px;border:1px solid #6b4fa0;background:#6b4fa0;color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.pg a{display:block;border:1px solid #e2e5ea;border-radius:8px;padding:7px 10px;color:inherit;text-decoration:none;font-size:13px}
+.pg a:hover{border-color:#6b4fa0}
+.pg .bar{height:5px;background:#eceef3;border-radius:3px;overflow:hidden;margin-top:4px}.pg .bar i{display:block;height:100%;background:#6b4fa0}
+.pg .full .bar i{background:#1e7d4f}
+body[data-mode=bug] .pg .bar i{background:#e7827e}body[data-mode=req] .pg .bar i{background:#7eaae9}
+body .pg .full .bar i{background:#1e7d4f}
+.pg small{margin:0;float:right}
+
+.tb{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e2e5ea}
+.tb-in{max-width:1040px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:6px}
+.tb-logo{font-weight:800;font-size:16px;color:#1f2430;text-decoration:none;margin-right:14px;white-space:nowrap}
+.tb-logo .ico{width:1.1em;height:1.1em;vertical-align:-0.17em;margin-right:6px}
+.tb-logo.on{color:#1f2430}
+.tb-nav{display:flex;align-items:stretch;gap:2px;height:100%;overflow-x:auto;scrollbar-width:none}
+.tb-nav::-webkit-scrollbar{display:none}
+.tb-nav a{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14.5px;font-weight:600;color:#5b6474;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tb-nav a:hover{color:#1f2430;background:#f5f6fa}
+.tb-nav a.on{color:var(--tc);border-bottom-color:var(--tc)}
+.tb-nav a .dot{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.tb-nav a .ico{flex:none}
+.tb-nav a.t-home{color:#1f2430}
+.tb-nav a.t-home{--tc:#1f2430}.tb-nav a.t-bug{--tc:#c0504d}.tb-nav a.t-req{--tc:#2f5fd0}.tb-nav a.t-help{--tc:#1f2430}
+.tb-me{margin-left:auto;display:flex;align-items:center;gap:4px;white-space:nowrap}
+main{padding-top:24px!important}
+@media (max-width:700px){.tb-in{padding:0 12px;height:auto;flex-wrap:wrap;row-gap:0}.tb-logo{height:46px;display:flex;align-items:center}.tb-nav{order:3;width:100%;height:42px;margin:0 -12px;padding:0 4px;border-top:1px solid #eef0f3}.tb-nav a{padding:0 10px;font-size:14px}}
+
+</style>
+</head>
+<body>
+<header class="tb"><div class="tb-in"><a class="tb-logo" href="index.html" title="홈으로"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg>SAP 자습</a><nav class="tb-nav"><a class="t-bug" href="bugs.html"><span class="dot"></span>에러 수정</a><a class="t-req on" href="reqs.html"><span class="dot"></span>추가 요청</a><a class="t-help" href="guide.html">도움말</a></nav><div class="tb-me"><button class="login" id="loginBtn" type="button">로그인</button></div></div></header>
+<main>
+<div class="top"><h1>추가 요청</h1></div>
+<p>동료·현업의 요청을 받아 원본 프로그램에 기능을 직접 추가해요.</p>
+<section class="mine" id="mine">
+  <div class="off" id="mineOff"><span>로그인하면 날마다 얼마나 풀었는지, 패키지별 진행률이 여기 보여요.</span><button type="button" id="mineLogin">로그인</button></div>
+  <div id="mineOn" hidden>
+    <h2><span id="mineName"></span><small id="mineSub"></small><a class="more" href="mypage.html">마이페이지</a></h2>
+    <div id="mineHm"></div>
+    <div class="pg" id="minePg"></div>
+  </div>
+</section>
+<div class="cols">
+<div class="purpose" style="background:#fff;border:2px solid #bcd3f5;border-radius:10px;padding:12px 16px;margin:0 0 16px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap"><span style="background:#2f5fd0;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px">필독</span><b>요청이 들어왔어요 📞</b><span style="font-size:12px;color:#5b6474">버그 다음 단계</span></div><div style="font-size:14px;margin-top:6px"><b>① 정답은 하나가 아니에요</b><br><span style="color:#5b6474">예시 답안은 "이렇게도 할 수 있다"는 한 가지 방법이에요. <span class="hl">요청대로 동작하면 다르게 만들어도 괜찮아요.</span></span></div><div style="font-size:14px;margin-top:6px"><b>② 찾아보면서 만들기</b><br><span style="color:#5b6474">요청마다 📘 참고 자료가 처음부터 열려 있어요. 모르는 문법은 교재를 옆에 띄워 두고 찾아 가며 써요. <span class="hl">찾아보면서 만드는 것도 실력이에요.</span></span></div><div style="font-size:14px;margin-top:6px"><b>③ 고칠 곳부터 정하기</b><br><span style="color:#5b6474">바로 코드를 치기 전에, 선언부인지·이벤트인지·화면인지 <span class="hl">어디를 고칠지 먼저 정하면</span> 훨씬 덜 헤매요.</span></div><div style="font-size:14px;margin-top:6px"><b>④ 에러 수정을 먼저</b><br><span style="color:#5b6474">요청 과제는 에러 수정과 같은 원본 프로그램에서 시작해요. <span class="hl">버그 문제로 프로그램 구조에 먼저 익숙해지면</span> 요청이 훨씬 쉬워져요.</span></div></div>
+<ul>
+<li><a href="guide.html" style="border-color:#2f5fd0;color:#2f5fd0"><b>?</b>도움말 · 진행 방법, 패키지 만들기, 디버깅, 단축키<small></small></a></li>
+<li><a href="REQ_01.html"><b>01</b>타입 &amp; 변수 선언<small>요청 5개</small></a></li>
+<li><a href="REQ_02.html"><b>02</b>기본 문법<small>요청 5개</small></a></li>
+<li><a href="REQ_03.html"><b>03</b>Selection Screen<small>요청 3개</small></a></li>
+<li><a href="REQ_04.html"><b>04</b>Screen (Module Pool)<small>요청 3개</small></a></li>
+<li><span><b>05</b>Modulization<small>준비 중</small></span></li>
+<li><span><b>06</b>Open SQL<small>준비 중</small></span></li>
+<li><span><b>07</b>ALV<small>준비 중</small></span></li>
+<li><span><b>08</b>심화 문법<small>준비 중</small></span></li>
+<li><span><b>09</b>Control Framework<small>준비 중</small></span></li>
+<li><span><b>10</b>New Syntax<small>준비 중</small></span></li>
+<li><span><b>11</b>응용 예제<small>준비 중</small></span></li>
+<li><span><b>99</b>분류전 예제<small>준비 중</small></span></li>
+</ul>
+</div>
+</main>
+<script src="auth.js"></script>
+<script>
+const PKGS = [{"id": "01", "t": "타입 & 변수 선언", "n": 22, "nr": 5}, {"id": "02", "t": "기본 문법", "n": 24, "nr": 5}, {"id": "03", "t": "Selection Screen", "n": 22, "nr": 3}, {"id": "04", "t": "Screen (Module Pool)", "n": 20, "nr": 3}];
+const MODE = 'req';   // bug: 에러 수정, req: 추가 요청
+document.body.dataset.mode = MODE;
+async function drawMine(){
+  const off = document.getElementById('mineOff'), on = document.getElementById('mineOn');
+  if(!SS.token){ off.hidden = false; on.hidden = true; return; }
+  let r;
+  try{ r = await SS.rpc('ss_my_summary', {p_token:SS.token}); }
+  catch(e){ if(/NOT_LOGGED_IN/.test(e.message)) SS.logoutLocal(); return; }
+  off.hidden = true; on.hidden = false;
+  document.getElementById('mineName').textContent = r.name + ' 님';
+  let sv = 0, tot = 0, hit = 0;
+  document.getElementById('minePg').innerHTML = PKGS.map(p=>{
+    const x = r.pkgs[p.id] || {solved:0, hit:0, rsolved:0};
+    const n = MODE === 'req' ? p.nr : p.n, done = MODE === 'req' ? (x.rsolved || 0) : x.solved;
+    sv += done; tot += n; hit += x.hit;
+    return `<a href="${MODE === 'req' ? 'REQ_' : 'ABAP_'}${p.id}.html" class="${done===n?'full':''}"><b>${p.id}</b> ${p.t}<small>${done}/${n}</small><div class="bar"><i style="width:${Math.round(done*100/n)}%"></i></div></a>`;
+  }).join('');
+  document.getElementById('mineSub').textContent = MODE === 'req' ? `${SS.idLabel(r.login_id)} · 요청 완료 ${sv}/${tot}` : `${SS.idLabel(r.login_id)} · 풀었음 ${sv}/${tot} · 추리 성공 ${hit}`;
+  SS.heatmap(document.getElementById('mineHm'), r.days, 26, MODE);
+}
+document.getElementById('mineLogin').addEventListener('click', ()=>SS.openLogin && SS.openLogin());
+SS.onChange(drawMine);
+drawMine();
+</script>
+</body>
+</html>

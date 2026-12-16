@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추가 요청 04 · Screen (Module Pool)</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --line:#e2e5ea; --tx:#1f2430; --sub:#5b6474;
+  --acc:#2f5fd0; --acc-bg:#eaf0fd; --red:#c0392b; --red-bg:#fdeeee; --grn:#1e7d4f; --grn-bg:#e9f6ef;
+  --yel-bg:#fff7e0; --code:#1e222a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.top h1{font-size:16px;margin:0;flex:1;min-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 a{color:var(--acc);text-decoration:none;font-weight:800}
+.me{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.me input{width:44px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:center}
+.prog{font-size:13px;color:var(--sub)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:thin}
+nav a{flex:none;display:flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}
+nav a small{font-weight:400;color:var(--sub);font-size:11px}
+nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+nav a.on small{color:#dfe6fb}
+main{max-width:900px;margin:0 auto;padding:14px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.intro h3{margin:0 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.intro .help,.hlink{font-size:13px;font-weight:600;color:var(--acc);text-decoration:none}
+.hlink{padding:2px 10px;border:1px solid var(--acc);border-radius:6px}
+.intro ol{margin:0;padding-left:20px}
+.intro code,.pname code{background:var(--acc-bg);color:var(--acc);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+.pname code{font-size:15px;padding:2px 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px;scroll-margin-top:90px}
+h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+.pid{background:var(--tx);color:#fff;border-radius:6px;padding:0 8px;font-size:14px}
+.desc{margin:0 0 6px;color:var(--sub)}
+.pname{font-size:15px;margin-bottom:8px}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--sub);font-size:12px}
+details[open]>summary::before{content:"▾"}
+.cp{margin-left:auto;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:6px;cursor:pointer}
+.cp:hover{background:var(--acc-bg)}
+.cp2{border-color:#b7bdc8;color:var(--sub);font-weight:500}
+.cp2:hover{background:#f1f3f6}
+.cp.done{background:var(--grn);border-color:var(--grn);color:#fff}
+.code{background:var(--code);color:#d8dee9;border-radius:8px;padding:8px 0;overflow-x:auto;font:13px/1.55 Consolas,"D2Coding",monospace;margin-top:6px;max-height:70vh;overflow-y:auto}
+.ln{display:flex;white-space:pre}
+.ln .no{flex:none;width:40px;text-align:right;padding-right:10px;color:#5c6370;user-select:none}
+.ln .tx{padding-right:12px}
+.k{color:#7fb0ff}.s{color:#e5c07b}.c{color:#7f9f7f;font-style:italic}
+.box{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+.box pre{margin:4px 0 0;white-space:pre-wrap;font:13px/1.55 Consolas,"D2Coding",monospace}
+.run{background:var(--grn-bg)}
+.note{background:var(--yel-bg)}
+.txt{background:#eef3ff}
+.txt table{border-collapse:collapse;margin-top:6px;font-size:13px}
+.txt th,.txt td{border:1px solid #d5def5;padding:3px 8px;text-align:left;background:#fff}
+.txt th{white-space:nowrap;font-weight:400}
+.bug{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin:12px 0}
+.bug{scroll-margin-top:calc(var(--hh,60px) + 14px)}
+section{scroll-margin-top:calc(var(--hh,60px) + 14px)!important}
+.where{margin:6px 0;padding:5px 10px;border-radius:6px;background:#f1f3f6;font-size:13px}
+.where.flow{background:#f3ecfb}
+.lb{position:fixed;inset:0;z-index:200;background:rgba(15,18,25,.86);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 64px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 110px);border-radius:6px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.lb .cap{color:#e8ebf0;font-size:14px;margin-top:10px;text-align:center}
+.lb .cap span{color:#9aa3b2;margin-left:8px;font-size:12px}
+.lb button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:20px;cursor:pointer}
+.lb button:hover{background:rgba(255,255,255,.25)}
+.lb .x{top:16px;right:16px}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}
+.shots figure a{cursor:zoom-in}
+.shots .shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:6px}
+.shots figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafbfc}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{font-size:12px;color:var(--sub);padding:4px 8px}
+.bug.solved{border-left-color:var(--grn);opacity:.8}
+.bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bn{font-weight:700}
+.kind{font-size:12px;padding:1px 8px;border-radius:999px}
+.kind.act{background:var(--red-bg);color:var(--red)}
+.kind.run{background:var(--acc-bg);color:var(--acc)}
+.chk{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:3px;cursor:pointer}
+.nrm,.sym{display:flex;gap:8px;margin:6px 0;padding:5px 10px;border-radius:6px;font-size:14px}
+.nrm{background:var(--grn-bg)}.sym{background:var(--red-bg)}
+.nrm b,.sym b{flex:none}.nrm b{color:var(--grn)}.sym b{color:var(--red)}
+.nrm span,.sym span{white-space:pre-wrap}
+.sym b,.ans p b{margin-right:4px}
+.hint p,.ans p{margin:4px 0 4px 18px}
+.hint summary{color:#8a6d00}
+.ans summary{color:var(--grn)}
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0 18px}
+.fx{border-radius:6px;padding:6px 10px;font-size:13px}
+.fx pre{margin:4px 0 0;white-space:pre-wrap;font:13px/1.5 Consolas,"D2Coding",monospace}
+.bad{background:var(--red-bg)}.good{background:var(--grn-bg)}
+@media (max-width:640px){.fix{grid-template-columns:1fr}main{padding:8px}section{padding:12px}}
+
+/* ---- 사이드바 / 맨 위로 ---- */
+.wrap{display:flex;align-items:flex-start;max-width:1180px;margin:0 auto}
+.wrap>main{flex:1;min-width:0;margin:0}
+.side{position:sticky;top:var(--hh,60px);width:230px;flex:none;height:calc(100vh - var(--hh,60px));font-size:13px;transition:width .15s}
+.side-in{height:100%;overflow-y:auto;padding:14px 8px 24px 14px;box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+.side-in::-webkit-scrollbar{display:none}   /* 스크롤은 되고 스크롤바만 안 보이게 */
+.side-tab{position:absolute;right:-12px;top:50%;transform:translateY(-50%);z-index:5;width:16px;height:52px;padding:0;border:1px solid var(--line);border-radius:0 8px 8px 0;background:#fff;color:var(--sub);cursor:pointer;box-shadow:1px 0 4px rgba(0,0,0,.06)}
+.side-tab::before{content:"‹";font-size:15px;line-height:1}
+.side-tab:hover{color:var(--acc);border-color:#cbbde6}
+body.side-hide .side{width:12px}
+body.side-hide .side-in{display:none}
+body.side-hide .side-tab::before{content:"›"}
+.side .sprog{margin:0 6px 10px;font-size:12px;color:var(--sub)}
+.side .sprog .bar{height:5px;border-radius:3px;background:#e4e8ef;margin-top:4px;overflow:hidden}
+.side .sprog .bar i{display:block;height:100%;width:0;background:#1e7d4f;transition:width .2s}
+.side .st{font-size:12px;font-weight:700;color:var(--sub);margin:0 0 6px 6px}
+.side a{display:block;padding:3px 8px;border-radius:6px;color:var(--tx);text-decoration:none;line-height:1.45}
+.side a:hover{background:#eceff4}
+.side a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.side a.sub{padding-left:22px;font-size:12px;color:var(--sub)}
+.side a.sub.on{color:var(--acc)}
+.side a.sub.ok::after{content:" ✓";color:#1e7d4f;font-weight:700}
+.side a.sub.hit::after{content:" 🎯";font-size:11px}
+.side a.sub.ok.hit::after{content:" ✓ 🎯"}
+.side .grp{margin-bottom:4px}
+.side .pid2{display:inline-block;min-width:22px;font-weight:700}
+.tg{display:none;font:inherit;font-size:16px;line-height:1;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+#totop{position:fixed;right:16px;bottom:16px;z-index:30;padding:8px 12px;border:none;border-radius:999px;background:var(--tx);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s}
+#totop.show{opacity:.85;pointer-events:auto}
+#totop:hover{opacity:1}
+@media (min-width:900px){ header nav{display:none} }
+@media (max-width:899px){
+  .tg{display:inline-block}
+  .side{position:fixed;left:0;top:var(--hh,60px);z-index:20;background:#fff;border-right:1px solid var(--line);box-shadow:4px 0 16px rgba(0,0,0,.12);transform:translateX(-105%);transition:transform .2s;width:250px}
+  body.side-open .side{transform:none}
+  .side-tab{display:none}
+  body.side-hide .side{width:250px}
+  body.side-hide .side-in{display:block}
+}
+
+/* ---- 이름 클릭 복사 ---- */
+.nm{cursor:pointer;position:relative;transition:background .15s}
+.nm::after{content:"⧉";margin-left:5px;font-size:11px;opacity:.6}
+.nm:hover{background:#d6e2fb}
+.nm.copied{background:#1e7d4f!important;color:#fff!important}
+.nm.copied::after{content:"복사됨";opacity:1;font-family:inherit}
+.nm.ttl{border-radius:4px;padding:0 4px;margin-left:-4px}
+.nm.ttl::after{font-size:12px;font-weight:400}
+
+/* ---- 목적 / 필독 / 오른쪽 메모 ---- */
+.must{display:inline-block;background:#d93a3a;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;letter-spacing:.02em;vertical-align:middle;margin-right:6px}
+.purpose{background:#fff;border:2px solid #f0b8b8;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.purpose .ph{display:flex;align-items:center;margin-bottom:8px}
+.purpose h3{margin:0;font-size:16px}
+.ic{vertical-align:-3px;color:#b3423f;margin-left:2px}
+.purpose h3 .ic{vertical-align:-3px}
+.psub{margin-left:8px;font-size:12px;color:var(--sub)}
+.pg{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:1100px){.pg{grid-template-columns:1fr 1fr;gap:10px}}
+.pi code{background:#fff;padding:0 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12px}
+.pi{background:#fdf5f5;border-radius:8px;padding:8px 12px}
+.pi b{font-size:14px}.pi p{margin:3px 0 0;font-size:14px;color:var(--sub)}
+.pn{margin:10px 0 0;font-size:14px}
+@media (max-width:640px){.pg{grid-template-columns:1fr}}
+.core{display:flex;gap:8px;align-items:baseline;margin:6px 0 6px 18px;padding:8px 12px;border-radius:8px;background:#fff4d6;border:1px solid #f0d58a;font-weight:600}
+.core b{flex:none;background:#b7791f;color:#fff;font-size:12px;padding:1px 8px;border-radius:4px}
+.bookref{display:inline-block;margin:0 6px 4px 18px;padding:3px 10px;border:1px solid #c9d6f5;border-radius:6px;background:var(--acc-bg);color:var(--acc);font-size:13px;font-weight:600;text-decoration:none}
+.bookref+.bookref{margin-left:0}
+.bookref:hover{border-color:var(--acc)}
+.guess summary{color:#6b4fa0}
+.guess .gq{margin:4px 0 4px 18px;font-size:14px}
+.guess .gq li{margin:2px 0}
+.guess textarea{display:block;width:calc(100% - 18px);margin:4px 0 4px 18px;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:13px/1.5 inherit;resize:vertical}
+.guess .gq{margin:4px 0 6px 18px;font-size:14px;color:var(--sub)}
+.guess .gmark{display:none;margin-left:6px;font-size:12px;font-weight:700;color:#1e7d4f;background:#e6f4ec;border-radius:999px;padding:1px 8px}
+.guess summary.hit .gmark{display:inline-block}
+.pick{margin:0 0 6px 18px}
+.pq{margin:6px 0}.pq>b{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--tx);cursor:pointer}
+.chip:hover{border-color:#a58bd0}
+.chip.on{background:#6b4fa0;border-color:#6b4fa0;color:#fff}
+.pick .gstat{margin:6px 0 0}
+.memo{margin:8px 0 4px 18px;font-size:13px}.memo span{color:var(--sub)}
+.memo textarea{margin:4px 0 0;width:100%}
+.gstat{margin:0 0 4px 18px;font-size:13px;font-weight:700;min-height:0}
+.gstat.ok{color:#1e7d4f}
+.gstat.part{color:#8a6d00;font-weight:600}
+.guess small{margin-left:18px;color:var(--sub);font-size:12px}
+.rail{display:none}
+@media (min-width:1300px){
+  .wrap{max-width:1500px}
+  .rail{display:block;position:sticky;top:var(--hh,60px);width:240px;flex:none;height:calc(100vh - var(--hh,60px));overflow-y:auto;padding:14px 14px 24px 4px;font-size:13px}
+}
+.rc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.rc>b{font-size:13px}
+.rc ul,.rc ol{margin:6px 0 0;padding-left:18px}.rc li{margin:2px 0}
+.rc table{width:100%;border-collapse:collapse;margin-top:6px}
+.rc th{text-align:left;padding:2px 6px 2px 0;font-weight:400;white-space:nowrap}.rc td{padding:2px 0;color:var(--sub)}
+.rc kbd{display:inline-block;padding:0 5px;border:1px solid #c9ced8;border-bottom-width:2px;border-radius:4px;background:#fafbfc;font:11px/1.6 Consolas,monospace}
+li.key{background:#fff4d6;border-radius:6px;padding:2px 6px;margin-left:-6px}
+.rc a{display:inline-block;margin-top:6px;font-size:12px;color:var(--acc);text-decoration:none;font-weight:600}
+
+/* ---- 패키지 이동 ---- */
+.pkgnav{display:flex;align-items:center;gap:4px}
+.pkgnav .pb{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--tx);text-decoration:none;font-size:14px;font-weight:700}
+.pkgnav .pb:hover{border-color:var(--acc);color:var(--acc)}
+.pkgnav .pb.off{color:#c3c8d1;pointer-events:none}
+.pkgdd{position:relative}
+.pkgdd>summary{list-style:none;cursor:pointer;height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.pkgdd>summary::-webkit-details-marker{display:none}
+.pkgdd>summary::before,.pkgdd[open]>summary::before{content:none!important;display:none}
+.pkgdd>summary:hover{border-color:var(--acc);color:var(--acc)}
+.pkgdd .menu{position:absolute;top:32px;right:-40px;z-index:40;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px}
+.pkgdd .menu a,.pkgdd .menu span{display:flex;gap:8px;padding:5px 8px;border-radius:6px;font-size:13px;color:var(--tx);text-decoration:none;white-space:nowrap}
+.pkgdd .menu a:hover{background:#eef1f6}
+.pkgdd .menu a.cur{background:var(--acc-bg);color:var(--acc);font-weight:700}
+.pkgdd .menu span{color:#b5bbc6}
+.pkgdd .menu b{min-width:22px}
+.pkgdd .menu hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+.box.txt code.sym{display:inline;background:none;padding:0;margin:0;border:0;font-family:Consolas,monospace;font-size:13px;line-height:1.4;color:inherit}
+.box.txt code.sym::before{content:"TEXT-";opacity:.55}  /* 화면에는 보이지만 복사되지 않음 */
+
+/* ===== 레이아웃 정리 (2026-12-15) ===== */
+:root{--bg:#f5f6fa;--line:#e4e7ef;--tx:#1c2230;--sub:#5f6878;--side-w:232px;--main-w:880px}
+body{font-size:15.5px;line-height:1.7;background:var(--bg)}
+/* 헤더 */
+.top{padding:10px 20px;gap:12px}
+.top h1{font-size:16px;font-weight:700}
+.top .me{margin-left:6px}
+.sv{min-width:4.5em}
+/* 본문은 화면 가운데에 고정. 사이드바를 접어도 움직이지 않는다 */
+.wrap{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);max-width:none;margin:0;column-gap:32px;padding:0 24px 0 0}
+.wrap>main{max-width:var(--main-w);width:100%;margin:0 auto;padding:24px 0 80px}
+.rail{display:none}
+/* 중간 화면: 접으면 본문이 그 자리까지 넓어진다 */
+@media (min-width:900px) and (max-width:1479px){
+  body.side-hide .wrap{grid-template-columns:0 minmax(0,1fr);column-gap:0;padding-left:24px}
+  body.side-hide .side{width:0;border:none;overflow:visible}
+}
+/* 넓은 화면: 사이드바를 접든 펴든 본문 폭과 위치는 고정 */
+@media (min-width:1480px){
+  .wrap{grid-template-columns:var(--side-w) minmax(0,1fr) 260px}
+  .rail{display:block;position:sticky;top:var(--hh,60px);width:236px;height:calc(100vh - var(--hh,60px));overflow-y:auto;padding:28px 0 24px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+}
+.side{width:var(--side-w)}
+body.side-hide .side{width:var(--side-w)}
+body.side-hide .side-in{display:block;visibility:hidden}
+.side-in{padding:24px 14px 40px 0}
+.side-tab{right:-14px}
+/* 펼친 사이드바는 흰 패널 (넓은 화면에서는 화면 왼쪽 끝까지) */
+.side{background:#fff;border-right:1px solid var(--line)}
+body.side-hide .side{background:transparent;border-right-color:transparent}
+.wrap{padding-left:0}
+.side-in{padding-left:16px}
+body.side-hide .side-tab{position:fixed;left:0;right:auto;top:calc(50% + var(--hh,60px)/2)}   /* 접으면 화면 왼쪽 끝에 붙는다 */
+/* 사이드바 목차 */
+.side .st{font-size:13px;color:var(--tx);margin:0 0 4px 8px}
+.side .sprog{margin:0 8px 16px}
+.side .grp{margin-bottom:10px}
+.side a{padding:4px 8px;font-size:13.5px}
+.side a.sub{padding:2px 8px 2px 30px;font-size:12.5px}
+/* 진행 방법 */
+.intro{padding:0;margin-bottom:28px;border-radius:12px}
+.intro>summary{padding:14px 20px;gap:12px;flex-wrap:wrap}
+.intro>summary h3{margin:0;font-size:15px}
+.intro>summary .help{margin-left:auto;font-weight:500}
+.intro ol{padding:0 22px 16px 42px;margin:0}
+.intro li{margin:4px 0}
+.intro li ul{margin:4px 0;padding-left:18px}
+/* 프로그램 섹션 */
+section{padding:28px 30px 24px;margin-bottom:36px;border-radius:14px;border-color:var(--line)}
+h2{font-size:21px;margin:0 0 8px;gap:10px}
+.pid{font-size:14px;padding:1px 9px;border-radius:7px}
+.desc{margin:0 0 10px;max-width:68ch}
+.pname{margin:0 0 14px;font-size:14.5px;color:var(--sub)}
+.pname code{color:var(--acc)}
+section>details.orig{margin:6px 0;padding:8px 0;border-top:1px solid var(--line)}
+section>details.orig+details.orig{border-top:none}
+.box{padding:12px 16px;margin:12px 0;border-radius:10px}
+.box.run{background:#eef6f1}
+.box.run b,.box.txt b,.box.note b{display:block;margin-bottom:2px;font-size:13.5px}
+/* 문제 카드 */
+.bug{margin:24px 0 0;padding:18px 20px 10px;border:1px solid var(--line);border-left:3px solid #e0a3a0;border-radius:10px;background:#fff}
+.bug.solved{border-left-color:#7cc29d;opacity:1;background:#fbfdfc}
+.bh{gap:10px;margin-bottom:12px}
+.bn{font-size:16px}
+.where{margin:0 0 12px;padding:6px 12px;border-radius:8px}
+.nrm,.sym{display:grid;grid-template-columns:3.2em 1fr;gap:10px;margin:0;padding:9px 14px;border-radius:0;font-size:14.5px;line-height:1.6;background:#fff;border:1px solid var(--line)}
+.nrm{border-radius:8px 8px 0 0;border-bottom:none;background:#f3faf6}
+.sym{border-radius:0 0 8px 8px;background:#fdf4f3;margin-bottom:10px}
+.bug>details{margin:0;padding:10px 2px;border-top:1px solid #eef0f3}
+.bug>details:first-of-type{border-top:none}
+.bug>details>summary{font-size:15px}
+.bug>details.hint+details.hint{border-top:1px dashed #eef0f3}
+.code{margin-top:10px;border-radius:10px;padding:10px 0}
+.hint p,.ans p{margin:6px 0 4px 20px;max-width:68ch}
+.core{margin:10px 0 8px 20px;padding:10px 14px;border-radius:10px}
+.fix{margin:10px 0 4px 20px}
+.pick,.memo{margin-left:20px}
+.chips{gap:6px 8px}
+.chip{padding:4px 12px}
+/* 이해가 안 돼요 (질문) */
+.ask{border-top:1px solid #eef0f3;padding:10px 2px}
+.ask[hidden]{display:none}
+.ask-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ask-btn{font:inherit;font-size:14px;padding:4px 12px;border:1px solid #e3c98f;border-radius:999px;background:#fffaf0;color:#8a5a00;cursor:pointer}
+.ask-btn:hover{border-color:#c99a3a}
+.ask-row small{color:var(--sub);font-size:12.5px}
+.ask textarea{display:block;width:100%;min-height:64px;margin:8px 0 6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;line-height:1.55;resize:vertical}
+.ask .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ask .acts button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.ask .acts button.pri{background:#8a5a00;border-color:#8a5a00;color:#fff}
+.ask .acts button:disabled{opacity:.5;cursor:default}
+.ask-box{border-radius:10px;padding:10px 14px;font-size:14px}
+.ask-box.wait{background:#fffaf0;border:1px solid #f0dcaa}
+.ask-box.done{background:#f2f7ff;border:1px solid #cddcf5}
+.ask-box.done.new{box-shadow:0 0 0 2px #9db8ec}
+.ask-box .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.ask-box .t small{color:var(--sub);font-size:12px}
+.ask-box .new-b{font-size:11px;font-weight:700;color:#fff;background:#2f5fd0;border-radius:999px;padding:0 7px}
+.ask-box p{margin:2px 0 8px;white-space:pre-wrap;max-width:68ch}
+.ask-box p.q{color:var(--sub)}
+.ask-box p.q::before{content:"내 질문: ";font-weight:600}
+.ask-box p.empty{color:var(--sub);font-style:italic}
+.ask-box details{margin:0 0 8px;font-size:13.5px}
+.ask-box details p{margin:4px 0 0}
+.ask-msg{font-size:12.5px;color:#c0392b;margin-left:4px}
+.side a .qm{margin-left:3px;font-size:11px}
+/* 제목 앞 홈 아이콘 */
+h1 .home-a{white-space:nowrap}
+h1 .home-ico{width:1em;height:1em;vertical-align:-0.12em;margin-right:5px}
+/* 제목의 에러 수정 / 추가 요청 표시 */
+h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-right:6px;vertical-align:0.15em}
+h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
+h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
+@media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
+/* 추가 요청 */
+.ln.chg{background:rgba(96,150,240,.22)}
+.ln.chg .no{color:#9cc3f0}
+.bug.req{border-left-color:#9cc3f0}
+.bug.req.solved{border-left-color:#7cc29d}
+.kind.dev{background:#e8f0fd;color:#2f5fd0}
+.kind.biz{background:#f1ecfa;color:#6b4fa0}
+.rq-title{font-weight:600;font-size:15px}
+.rq-pid{background:#e8f0fd!important;color:#2f5fd0!important}
+.bug.req .pname{margin:0 0 10px}
+.bug.req .dim{color:var(--sub);font-size:13px}
+.rq{display:grid;grid-template-columns:4.2em 1fr;gap:10px;padding:10px 14px;margin:10px 0 0;border:1px solid #cddcf5;border-radius:8px 8px 0 0;background:#f4f8ff;font-size:14.5px;line-height:1.65}
+.rq b{color:#2f5fd0}
+.refs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:9px 14px;margin:0 0 10px;border:1px solid #cddcf5;border-top:none;border-radius:0 0 8px 8px;background:#fff;font-size:13.5px}
+.refs b{margin-right:4px}
+.refs a{color:#2f5fd0;text-decoration:none;border:1px solid #cddcf5;border-radius:999px;padding:1px 10px;background:#f4f8ff}
+.refs a:hover{border-color:#2f5fd0}
+.rq-scr ol{margin:4px 0 0;padding-left:20px}.rq-scr li{margin:2px 0}
+.rq-memo{border-top:1px solid #eef0f3;padding:10px 2px}
+.rq-chk{background:#f3faf6;border-radius:8px;padding:8px 14px;margin:8px 0}
+.rq-chk ul{margin:4px 0 0;padding-left:20px}
+.rq-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+/* 오른쪽 */
+.rc{background:none;border:none;border-radius:0;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.rc:last-child{border-bottom:none}
+.rc h4{margin:0 0 8px;font-size:13px;color:var(--tx)}
+.rc ol,.rc ul{padding-left:18px;margin:0;color:var(--sub)}
+.rc li{margin:3px 0}
+.rc li.key{background:none;margin:3px 0;padding:0;color:var(--tx);font-weight:600}
+.rc ul.links{list-style:none;padding:0}
+.rc ul.links a,.rc>a{margin:0;font-weight:500}
+.rc table td{font-size:12.5px}
+@media (max-width:899px){
+  .wrap{display:block;padding:0 12px}
+  .wrap>main{padding-top:16px}
+  section{padding:20px 16px}
+  .bug{padding:14px 14px 8px}
+  body.side-hide .side-in{visibility:visible}
+}
+/* 좁은 화면(사이드바와 본문 820px이 같이 안 들어가는 폭): 사이드바를 접으면 그 자리만큼 본문이 넓어진다.
+   넓은 화면: 본문 폭·위치 고정 */
+@media (min-width:900px) and (max-width:1139px){
+  body.side-hide .wrap{grid-template-columns:0 minmax(0,1fr);padding-left:24px}
+  body.side-hide .side{width:0;border:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 로그인해야 풀 수 있게 */
+body.locked{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(245,246,250,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(28,34,48,.12);word-break:keep-all}
+.gate-box h2{margin:0 0 8px;font-size:19px;text-align:center}
+.gate-box p{margin:0 0 18px;color:var(--sub);font-size:14.5px;line-height:1.6}
+.gate-box .acts{display:flex;gap:8px;justify-content:center}
+.gate-box button,.gate-box a{font:inherit;font-size:14.5px;padding:8px 18px;border-radius:8px;cursor:pointer;text-decoration:none}
+.gate-box button{background:#6b4fa3;border:1px solid #6b4fa3;color:#fff}
+.gate-box a{border:1px solid var(--line);color:var(--tx);background:#fff}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h2>로그인하고 풀어요</h2>
+    <p>문제는 로그인한 사람만 풀 수 있어요.<br>반 번호(G##)와 비밀번호로 로그인해 주세요.</p>
+    <div class="acts"><button type="button" id="gateLogin">로그인</button><a href="index.html">메인으로</a></div>
+  </div>
+</div>
+<header>
+  <div class="top">
+    <button class="tg" id="tg" aria-label="목차">☰</button>
+    <h1><a href="index.html" class="home-a" title="홈으로"><svg class="home-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="home-t">SAP 자습</span></a> · <span class="mode-b mb-req">추가 요청</span>04. Screen (Module Pool)</h1>
+    <!--PKGNAV--><div class="pkgnav"><a class="pb" href="REQ_03.html" title="이전 패키지">‹</a><details class="pkgdd"><summary>04 패키지 ▾</summary><div class="menu"><a href="REQ_01.html"><b>01</b>타입 &amp; 변수 선언</a><a href="REQ_02.html"><b>02</b>기본 문법</a><a href="REQ_03.html"><b>03</b>Selection Screen</a><a href="REQ_04.html" class=cur><b>04</b>Screen (Module Pool)</a><span><b>05</b>Modulization · 준비 중</span><span><b>06</b>Open SQL · 준비 중</span><span><b>07</b>ALV · 준비 중</span><span><b>08</b>심화 문법 · 준비 중</span><span><b>09</b>Control Framework · 준비 중</span><span><b>10</b>New Syntax · 준비 중</span><span><b>11</b>응용 예제 · 준비 중</span><span><b>99</b>분류전 예제 · 준비 중</span><hr><a href="ABAP_04.html"><b>!</b>이 패키지 에러 수정</a><a href="bugs.html"><b>!</b>에러 수정 목록</a><a href="reqs.html"><b>+</b>추가 요청 목록</a><a href="index.html"><b>⌂</b>홈</a><a href="guide.html"><b>?</b>도움말</a></div></details><span class="pb off">›</span></div><script>document.addEventListener('click',e=>{document.querySelectorAll('.pkgdd[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});</script><!--/PKGNAV-->
+    <label class="me">내 번호 G<input id="num" maxlength="2" placeholder="##"></label>
+        <a class="hlink" href="guide.html">도움말</a>
+    <button class="login" id="loginBtn" type="button">로그인</button><span class="sv" id="saveSt"></span>
+  </div>
+  <nav id="nav"><a href="#reqs">요청<small>3</small></a></nav>
+</header>
+<div class="wrap">
+<aside class="side" id="side"><div class="side-in"><div class="st">04. Screen (Module Pool) · 추가 요청</div><div class="sprog" id="prog"></div><div class="grp"><a href="#reqs">요청 과제</a><a class="sub" href="#r00_1">요청 1 · 항공사 이름 옆에 통화도 보여 주기</a><a class="sub" href="#r00_2">요청 2 · 두 번째 화면에도 뒤로 가기 버튼</a><a class="sub" href="#r00_3">요청 3 · 계산기에 한 글자 지우기(←) 버튼</a></div></div><button class="side-tab" id="sideTab" type="button" title="목차 접기"></button></aside>
+<main>
+  <details class="intro" id="intro">
+    <summary><h3>추가 요청 진행 방법 </h3><a class="help" href="guide.html">패키지·프로그램 만드는 법은 도움말에</a></summary>
+    <ol>
+      <li>요청 카드의 <b>내 프로그램</b>을 열어요. 버그 문제를 풀었다면 이미 있는 프로그램이에요. 없으면 만들고, <b>원본 복사</b>로 덮어쓴 뒤 활성화해요.</li>
+      <li>원본을 한 번 실행해서 지금 어떻게 동작하는지 봐요.</li>
+      <li class="key"><b>★ 요청을 읽고, 어디를 고칠지 먼저 정해요.</b> 선언부인지, 이벤트인지, 화면인지. 손대기 전에 메모에 적어 두면 좋아요.</li>
+      <li>📘 참고 자료를 옆에 띄워 두고 직접 만들어요. 막히면 힌트를 하나씩 열어요.</li>
+      <li>실행해서 "완성되면 이렇게"와 같이 나오는지 확인하고, 예시 답안의 <b>확인해 볼 것</b>도 해 봐요.</li>
+      <li>예시 답안과 비교해 봐요. 다르게 만들었어도 요청대로 동작하면 괜찮아요. 다 했으면 요청 제목 옆 <b>풀었음</b>에 체크해요.</li>
+    </ol>
+  </details>
+<section id="reqs"><h2><span class="pid rq-pid">+</span><span>추가 요청</span></h2>
+<p class="desc">버그 문제처럼 원인을 찾는 게 아니라, 요청을 받아 기능을 직접 만들어 보는 과제예요. 정답은 하나가 아니에요. 📘 참고 자료를 옆에 띄워 두고 만들어 보고, 다 만든 뒤에 예시 답안과 비교해 보세요.</p>
+<div class="bug req" id="r00_1">
+<div class="bh"><span class="bn">요청 1</span><span class="kind biz">현업 요청</span><span class="rq-title">항공사 이름 옆에 통화도 보여 주기</span>
+<button class="cp" data-src="o04_00">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_00">SAPMYG##_ABAP_04_00</code> <span class="dim">· 00번 「Simple Screen Element」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o04_00"></div></details><details class="src orig"><summary>화면 0100 Flow Logic (원본)</summary><div class="code" data-cid="f00_0100"></div></details><details class="shots"><summary>원본 화면 그림 (2장)</summary><div class="shotgrid"><figure><a href="image/SAPMZABAP_JHY_04_00_0100_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_00_0100_RUN.png" alt="정상 실행 화면" loading="lazy"></a><figcaption>정상 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_00_0100_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_00_0100_LAYOUT.png" alt="화면 0100 Layout" loading="lazy"></a><figcaption>화면 0100 Layout</figcaption></figure></div></details>
+<div class="rq"><b>📞 요청</b><span>항공사 코드 넣고 Enter 누르면 이름이 나오잖아요. 그 옆에 그 항공사가 쓰는 통화(USD, EUR 같은 거)도 같이 보여 주세요. 정산할 때 같이 봐야 해서요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="ABAP_04.html#p00" target="_blank">이 페이지 00번 원본 (항공사 이름 조회) ↗</a><a href="https://jungds.github.io/abap-basic/#ch09" target="abap_book">9장 Open SQL (SELECT SINGLE) ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>AA를 넣고 Enter → American Airlines   USD
+LH를 넣고 Enter → Lufthansa           EUR</pre></div><div class="box note rq-scr"><b>🖥️ 화면 작업</b><ol><li>프로그램에 통화를 담을 변수를 먼저 선언하고 활성화해요. (DATA gv_currcode TYPE scarr-currcode.)</li><li>SE51 → 화면 0100 → Layout을 열어요.</li><li>[Dictionary/Program Fields] (F6) → 이름에 GV_CURRCODE 입력 → [Get from Program] → 항공사 이름 칸 오른쪽에 놓아요.</li><li>새 칸을 더블클릭 → Program 탭에서 Output Only(출력 전용)를 체크해요.</li><li>저장·활성화하고 실행해요.</li></ol></div>
+<details class="hint"><summary>힌트 1</summary><p>화면 칸은 프로그램 변수와 이름이 같아야 값이 오가요. 변수를 먼저 만들고 Layout에서 그 변수를 가져오세요.</p></details><details class="hint"><summary>힌트 2</summary><p>SELECT SINGLE 로 필드 두 개를 읽을 때는 INTO ( 변수1, 변수2 ) 처럼 괄호로 묶어요. 괄호 안쪽 양옆 빈칸과 쉼표를 조심하세요.</p></details><details class="hint"><summary>힌트 3</summary><p>없는 코드를 넣었을 때 이전 통화가 남지 않게 CLEAR도 같이 해 주세요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_1" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_1"></div>
+<details class="ans"><summary>예시 답안</summary><p>화면 칸과 프로그램 변수는 이름이 같으면 PBO에서는 변수 → 화면으로, PAI에서는 화면 → 변수로 값이 자동으로 옮겨져요. 그래서 변수를 만들고, 화면에 같은 이름의 출력 칸을 두고, SELECT에서 값을 채우기만 하면 돼요. 필드 여러 개를 읽을 때 구문법에서는 INTO (a, b) 처럼 괄호로 묶어요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>없는 코드(ZZ)를 넣으면 이름과 통화가 둘 다 비는지</li><li>Output Only를 체크하지 않으면 통화 칸에 입력이 되는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_1">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_1" data-chg="34,127,129,131"></div></details>
+</div>
+<div class="bug req" id="r00_2">
+<div class="bh"><span class="bn">요청 2</span><span class="kind biz">현업 요청</span><span class="rq-title">두 번째 화면에도 뒤로 가기 버튼</span>
+<button class="cp" data-src="o04_04">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_04">SAPMYG##_ABAP_04_04</code> <span class="dim">· 04번 「Screen 이동 (SET SCREEN / CALL SCREEN)」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o04_04"></div></details><details class="src orig"><summary>화면 0100 Flow Logic (원본)</summary><div class="code" data-cid="f04_0100"></div></details><details class="src orig"><summary>화면 0200 Flow Logic (원본)</summary><div class="code" data-cid="f04_0200"></div></details><details class="shots"><summary>원본 화면 그림 (4장)</summary><div class="shotgrid"><figure><a href="image/SAPMZABAP_JHY_04_04_0100_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0100_RUN.png" alt="0100 실행 화면" loading="lazy"></a><figcaption>0100 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_04_0200_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0200_RUN.png" alt="0200 실행 화면" loading="lazy"></a><figcaption>0200 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_04_0100_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0100_LAYOUT.png" alt="화면 0100 Layout" loading="lazy"></a><figcaption>화면 0100 Layout</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_04_0200_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0200_LAYOUT.png" alt="화면 0200 Layout" loading="lazy"></a><figcaption>화면 0200 Layout</figcaption></figure></div></details>
+<div class="rq"><b>📞 요청</b><span>두 번째 화면(0200)에는 위쪽 툴바 버튼이 하나도 안 먹어요. 첫 번째 화면처럼 뒤로 가기, 종료, 취소 버튼을 쓸 수 있게 해 주세요. 뒤로 가기를 누르면 &quot;호출&quot;로 왔을 땐 첫 화면으로 돌아가야 해요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="ABAP_04.html#p04" target="_blank">이 페이지 04번 원본 (SET SCREEN·CALL SCREEN) ↗</a><a href="ABAP_04.html#p01" target="_blank">이 페이지 01번 원본 (EXIT 모듈) ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>0200 화면에서도 뒤로(F3)·종료(Shift+F3)·취소(F12)가 동작해요.
+&quot;호출&quot;로 온 0200에서 뒤로 → 0100으로 돌아와요.
+&quot;이동&quot;으로 온 0200에서 뒤로 → 프로그램이 끝나요.</pre></div><div class="box note rq-scr"><b>🖥️ 화면 작업</b><ol><li>프로그램의 status_0200 모듈에서 SET PF-STATUS 주석을 풀고, 0100과 같은 S0100을 써요. (새 GUI Status를 만들어도 돼요)</li><li>SE51 → 화면 0200 → Element List 탭에서, 맨 아래 OK 타입 칸의 이름에 OK_CODE를 넣어요. 이게 없으면 버튼을 눌러도 ok_code에 값이 안 들어와요.</li><li>화면 0200 Flow Logic을 아래 &quot;바꾼 뒤의 Flow Logic&quot;처럼 고쳐요. (EXIT 모듈, USER_COMMAND_0200 추가)</li><li>USER_COMMAND_0200 을 더블클릭해서 모듈을 만들고, 예시 답안처럼 BACK을 처리해요.</li><li>전부 저장·활성화해요.</li></ol></div>
+<details class="hint"><summary>힌트 1</summary><p>툴바 버튼은 GUI Status가 있어야 보여요. status_0200 모듈을 보세요.</p></details><details class="hint"><summary>힌트 2</summary><p>버튼을 눌렀을 때 값이 ok_code로 오려면 화면의 OK 필드 이름이 OK_CODE여야 해요. 0100 화면 Element List와 비교해 보세요.</p></details><details class="hint"><summary>힌트 3</summary><p>종료·취소는 이미 있는 EXIT 모듈을 AT EXIT-COMMAND로 0200 Flow Logic에도 붙이면 돼요. 뒤로는 USER_COMMAND_0200 모듈을 새로 만들어요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_2" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_2"></div>
+<details class="ans"><summary>예시 답안</summary><p>툴바 버튼이 동작하려면 세 가지가 다 있어야 해요. ① PBO에서 SET PF-STATUS(버튼 목록) ② 화면 Element List의 OK 필드 이름 OK_CODE(누른 버튼 값을 받을 곳) ③ PAI에서 그 값을 처리하는 모듈. 종료·취소는 Function Type이 E(Exit Command)라서 AT EXIT-COMMAND 모듈로 받고, 뒤로는 일반 모듈에서 받아요. LEAVE TO SCREEN 0은 &quot;나를 부른 곳으로&quot; 돌아가는 거라서, CALL SCREEN으로 왔으면 0100으로, SET SCREEN으로 왔으면 프로그램 끝으로 가요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>OK_CODE 이름을 비워 두면 뒤로 가기가 안 먹는지</li><li>&quot;이동&quot;과 &quot;호출&quot;로 각각 들어가서 뒤로를 눌러 보기</li><li>CLEAR_OK_CODE를 빼고 0200에서 Enter를 누르면 어떻게 되는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_2">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_2" data-chg="37,72,73,74,75,76,78,79,80,81,83"></div><div class="rq-sub"><b>바꾼 뒤의 화면 0200 Flow Logic</b> <button class="cp" data-src="r00_2_f">Flow Logic 복사</button></div><div class="code" data-cid="r00_2_f" data-chg="3,6,7"></div></details>
+</div>
+<div class="bug req" id="r00_3">
+<div class="bh"><span class="bn">요청 3</span><span class="kind biz">현업 요청</span><span class="rq-title">계산기에 한 글자 지우기(←) 버튼</span>
+<button class="cp" data-src="o04_05">원본 복사</button></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_05">SAPMYG##_ABAP_04_05</code> <span class="dim">· 05번 「계산기」 원본에서 시작</span></div>
+<details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o04_05"></div></details><details class="src orig"><summary>화면 0100 Flow Logic (원본)</summary><div class="code" data-cid="f05_0100"></div></details><details class="shots"><summary>원본 화면 그림 (2장)</summary><div class="shotgrid"><figure><a href="image/SAPMZABAP_JHY_04_05_0100_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_05_0100_RUN.png" alt="정상 실행 화면" loading="lazy"></a><figcaption>정상 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_05_0100_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_05_0100_LAYOUT.png" alt="화면 0100 Layout" loading="lazy"></a><figcaption>화면 0100 Layout</figcaption></figure></div></details>
+<div class="rq"><b>📞 요청</b><span>숫자를 잘못 누르면 C로 전부 지워야 해서 불편해요. 마지막에 누른 숫자 한 글자만 지우는 ← 버튼을 만들어 주세요. 연산자를 막 누른 뒤에는 지울 게 없으니 아무 일도 안 일어나면 돼요.</span></div>
+<div class="refs"><b>📘 참고 자료</b><a href="ABAP_04.html#p05" target="_blank">이 페이지 05번 원본 (버튼마다 Function Code) ↗</a><a href="https://jungds.github.io/abap-basic/#s3-6" target="abap_book">3-6 문자열 다루기 (길이·자르기) ↗</a></div>
+<div class="box run"><b>완성되면 이렇게</b><pre>1 → 2 → 3 → ← 누르면 화면이 12가 돼요.
+한 번 더 ← 누르면 1, 또 누르면 빈칸이 돼요.
++ 를 누른 직후 ← 는 아무 일도 안 해요.</pre></div><div class="box note rq-scr"><b>🖥️ 화면 작업</b><ol><li>SE51 → 화면 0100 → Layout에서 버튼(Pushbutton)을 하나 추가해요. 위치는 C 옆이 좋아요.</li><li>버튼 글자는 ←, Function Code(FctCode)는 DEL 로 해요. BACK은 뒤로 가기에 이미 쓰고 있으니 피하세요.</li><li>저장·활성화해요.</li></ol></div>
+<details class="hint"><summary>힌트 1</summary><p>버튼을 누르면 ok_code에 DEL이 들어와요. user_command_0100의 CASE에 WHEN &#x27;DEL&#x27; 을 넣는데, WHEN OTHERS 보다 위에 넣어야 해요. 아니면 숫자 입력으로 처리돼요.</p></details><details class="hint"><summary>힌트 2</summary><p>글자 수는 STRLEN( 변수 ) 로 구해요. 괄호 안쪽 양옆 빈칸을 꼭 넣으세요.</p></details><details class="hint"><summary>힌트 3</summary><p>앞에서 n글자만 남기는 건 오프셋/길이 gv_input(n) 이에요. 길이가 변수여도 돼요.</p></details><details class="hint"><summary>힌트 4</summary><p>화면에 보이는 값은 gv_result_raw 를 거쳐서 나와요. gv_input 을 바꾼 뒤 gv_result_raw 에도 넣어 주세요.</p></details>
+<div class="memo rq-memo"><b>메모</b> <span>만들면서 막힌 곳이나 알게 된 걸 적어 두세요. 로그인하면 서버에 저장되고 관리자도 볼 수 있어요.</span><textarea data-k="r00_3" maxlength="2000" placeholder="예) SELECT SINGLE 뒤에 SY-SUBRC로 찾았는지 확인해야 했다."></textarea></div>
+<div class="ask" data-k="r00_3"></div>
+<details class="ans"><summary>예시 답안</summary><p>버튼은 Function Code로 구분하니까, 새 버튼에 DEL을 주고 CASE에서 받아요. WHEN OTHERS가 숫자 버튼을 전부 받고 있어서 WHEN &#x27;DEL&#x27;은 그보다 위에 있어야 해요. 지우는 건 STRLEN으로 길이를 구하고, 오프셋/길이로 앞에서 (길이-1)글자만 남기면 돼요. 이 계산기는 gv_input이 입력 중인 값이고, 화면에는 gv_result_raw를 꾸민 값이 나가니까 둘 다 맞춰 줘야 해요.</p><div class="rq-chk"><b>✅ 확인해 볼 것</b><ul><li>소수점(.) 뒤 숫자를 지워도 잘 되는지 (예: 1.5 → ← → 1.)</li><li>+ 를 누른 직후 ← 를 눌러도 앞 숫자가 그대로인지</li><li>빈칸에서 ← 를 계속 눌러도 오류가 안 나는지</li></ul></div>
+<div class="rq-sub"><b>예시 소스</b> <span class="dim">바뀐 줄은 파란색으로 표시돼요</span> <button class="cp" data-src="r00_3">예시 소스 복사</button></div>
+<div class="code" data-cid="r00_3" data-chg="83,84,243,244,245,246,247,249,251,252,253,255,256,258,259,260,261,262,264,266"></div></details>
+</div>
+</section>
+</main>
+<aside class="rail">
+  <div class="rc"><h4>진행 순서</h4>
+    <ol><li>원본 실행해 보기</li><li class="key">고칠 곳 먼저 정하기</li><li>참고 자료 보며 만들기</li><li>결과 확인</li><li>예시 답안과 비교</li><li class="key">풀었음 체크 <span style="color:#1e9e5a">✓</span></li></ol></div>
+  <div class="rc"><h4>디버거 키</h4>
+    <table><tr><th><kbd>F5</kbd></th><td>한 줄 (FORM 안으로)</td></tr><tr><th><kbd>F6</kbd></th><td>한 줄 (FORM은 한 번에)</td></tr><tr><th><kbd>F7</kbd></th><td>FORM 끝내고 돌아가기</td></tr><tr><th><kbd>F8</kbd></th><td>다음 브레이크포인트까지</td></tr></table>
+    <a href="guide.html#debug">디버깅 도움말</a></div>
+  <div class="rc"><h4>강사님 교재</h4>
+    <ul class="links"><li><a href="https://jungds.github.io/abap-basic/" target="abap_book">ABAP 첫걸음 ↗</a></li><li><a href="https://jungds.github.io/abap-basic/#ch06" target="abap_book">6장 디버거 기초 ↗</a></li><li><a href="https://jungds.github.io/abap-basic/#sx-C" target="abap_book">부록 C 자주 보는 오류 ↗</a></li></ul></div>
+</aside>
+</div>
+<button id="totop">▲ 맨 위로</button>
+
+<script src="auth.js"></script>
+<script>
+const SRC = {"o04_00": "*&---------------------------------------------------------------------*\n*& Module Pool      SAPMYG##_ABAP_04_00\n*&---------------------------------------------------------------------*\n*& [M] Simple Screen Element 연습\n*& (자습용 통합본: 원래 Include들을 메인 프로그램 하나에 합쳤어요)\n*&---------------------------------------------------------------------*\nPROGRAM sapmyg##_abap_04_00.\n\n*=====================================================================*\n* [TOP] Global Data   (원래 Include MZABAP_JHY_04_00TOP)\n*=====================================================================*\n* Screen 0100에서 SDYN_CONN을 이용해 입력필드를 만들었다.\n* 이 입력필드의 값을 가져오거나, 변경하기 위해서는 Dictionary Structure를 선언해야 한다.\nTABLES sdyn_conn.\n\n* Screen 0100의 Element List에서 OK 필드의 이름을 [ OK_CODE ]로 정의한 후\n* Status 에서 [ BACK ] 이라는 Function Code를 가진 버튼을 만들었다.\n\n* 이 버튼를 클릭하면, Function Code [ BACK ]가 화면의 OK 필드로 전달되며 PAI 모듈이 실행된다.\n* 아래 변수처럼 OK 필드의 이름과 동일한 이름을 가진 변수일 때 PAI 모듈 실행 전 Function Code가 기록된다.\n* 위 상황이라면, ok_code 변수에 [ BACK ] 라는 문자가 기록된 후 PAI 모듈이 실행된다고 생각하면 된다.\nDATA ok_code TYPE sy-ucomm.\n\n\n* Status Icon을 위한 변수 선언\n* 화면과 동일한 이름, 길이, 타입을 가져야 한다.\nDATA iconfield1 TYPE c LENGTH 132.\nDATA iconfield2 TYPE c LENGTH 132.\nDATA iconfield3 TYPE c LENGTH 132.\n\n\n* 항공사 이름을 보관하기 위한 변수\nDATA gv_carrname TYPE scarr-carrname.\n\n*=====================================================================*\n* [O01] PBO Modules   (원래 Include MZABAP_JHY_04_00O01)\n*=====================================================================*\n*&---------------------------------------------------------------------*\n*& Module STATUS_0100 OUTPUT\n*&---------------------------------------------------------------------*\nMODULE status_0100 OUTPUT.\n\n  SET PF-STATUS 'S0100'.\n\n  \" [M] Simple Screen Element 연습, &\n  SET TITLEBAR  'T0100' WITH sy-uname.\n\nENDMODULE.\n*&---------------------------------------------------------------------*\n*& Module CLEAR_OK_CODE OUTPUT\n*&---------------------------------------------------------------------*\nMODULE clear_ok_code OUTPUT.\n\n  CLEAR ok_code.\n\nENDMODULE.\n*&---------------------------------------------------------------------*\n*& Module SET_ICON_0100 OUTPUT\n*&---------------------------------------------------------------------*\nMODULE set_icon_0100 OUTPUT.\n\n  CALL FUNCTION 'ICON_CREATE'\n    EXPORTING\n      name                  = 'ICON_LED_GREEN'     \" Icon name  (Name from INCLUDE <ICON> )\n      text                  = '초록색 LED 아이콘'  \" Icon text (shown behind)\n    IMPORTING\n      result                = iconfield1           \" Icon (enter the screen field here)\n    EXCEPTIONS\n      icon_not_found        = 1  \" Icon name unknown to system\n      outputfield_too_short = 2  \" Length of field 'RESULT' is too small\n      OTHERS                = 3.\n\n  CALL FUNCTION 'ICON_CREATE'\n    EXPORTING\n      name                  = 'ICON_LED_YELLOW'     \" Icon name  (Name from INCLUDE <ICON> )\n      text                  = '노란색 LED 아이콘'  \" Icon text (shown behind)\n    IMPORTING\n      result                = iconfield2           \" Icon (enter the screen field here)\n    EXCEPTIONS\n      icon_not_found        = 1  \" Icon name unknown to system\n      outputfield_too_short = 2  \" Length of field 'RESULT' is too small\n      OTHERS                = 3.\n\n  CALL FUNCTION 'ICON_CREATE'\n    EXPORTING\n      name                  = 'ICON_LED_RED'     \" Icon name  (Name from INCLUDE <ICON> )\n      text                  = '빨간색 LED 아이콘'  \" Icon text (shown behind)\n    IMPORTING\n      result                = iconfield3           \" Icon (enter the screen field here)\n    EXCEPTIONS\n      icon_not_found        = 1  \" Icon name unknown to system\n      outputfield_too_short = 2  \" Length of field 'RESULT' is too small\n      OTHERS                = 3.\n\nENDMODULE.\n\n*=====================================================================*\n* [I01] PAI Modules   (원래 Include MZABAP_JHY_04_00I01)\n*=====================================================================*\n*&---------------------------------------------------------------------*\n*&      Module  USER_COMMAND_0100  INPUT\n*&---------------------------------------------------------------------*\nMODULE user_command_0100 INPUT.\n\n  CASE ok_code.\n    WHEN 'BACK'.\n      LEAVE TO SCREEN 0.\n*     화면번호 0 으로 이동하겠다.\n*     => 화면번호 0 는 항상 이전화면을 의미한다.\n*     ==> 이전화면으로 이동하겠다. ===> 뒤로 간다.\n    WHEN OTHERS.\n\n  ENDCASE.\n\nENDMODULE.\n*&---------------------------------------------------------------------*\n*&      Module  SELECT_CARRIER_NAME  INPUT\n*&---------------------------------------------------------------------*\nMODULE select_carrier_name INPUT.\n\n  DATA lv_carrid TYPE scarr-carrid.\n\n* 입력필드로부터 값을 전달받은 SDYN_CONN-CARRID를 이용하여 항공사명을 조회한다.\n  lv_carrid = sdyn_conn-carrid.\n\n  CLEAR gv_carrname.\n\n  SELECT SINGLE carrname\n         FROM scarr\n         INTO gv_carrname\n         WHERE carrid EQ lv_carrid.\n\nENDMODULE.\n", "f00_0100": "PROCESS BEFORE OUTPUT.\n\n* GUI TITLE & STATUS ( 뒤로가기 )\n  MODULE status_0100.\n\n* Status Icon을 화면에 생성시키기 위한 모듈\n  MODULE set_icon_0100.\n\n* OK_CODE 초기화\n  MODULE clear_ok_code.\n\nPROCESS AFTER INPUT.\n* 뒤로가기 눌렀을 때 LEAVE TO SCREEN 0 실행되도록\n* USER_COMMAND에 로직을 구현한다.\n  MODULE user_command_0100.\n\n* 사용자가 입력한 항공사 기준으로 항공사명을 조회한다.\n  MODULE select_carrier_name.\n", "o04_04": "*&---------------------------------------------------------------------*\n*& Module Pool      SAPMYG##_ABAP_04_04\n*&---------------------------------------------------------------------*\n*& [M] Screen 이동 연습\n*& (자습용 통합본: 원래 Include들을 메인 프로그램 하나에 합쳤어요)\n*&---------------------------------------------------------------------*\nPROGRAM SAPMYG##_ABAP_04_04.\n\n*=====================================================================*\n* [TOP] Global Data   (원래 Include MZABAP_JHY_04_04TOP)\n*=====================================================================*\nDATA ok_code LIKE sy-ucomm.\n\n*=====================================================================*\n* [O01] PBO Modules   (원래 Include MZABAP_JHY_04_04O01)\n*=====================================================================*\n*&---------------------------------------------------------------------*\n*& Module STATUS_0100 OUTPUT\n*&---------------------------------------------------------------------*\nMODULE status_0100 OUTPUT.\n  SET PF-STATUS 'S0100'.\n  SET TITLEBAR  'T0100'. \" [M] Screen 이동 연습 - 첫번째 화면\nENDMODULE.\n\n*&---------------------------------------------------------------------*\n*& Module CLEAR_OK_CODE OUTPUT\n*&---------------------------------------------------------------------*\nMODULE clear_ok_code OUTPUT.\n\n  CLEAR ok_code.\n\nENDMODULE.\n*&---------------------------------------------------------------------*\n*& Module STATUS_0200 OUTPUT\n*&---------------------------------------------------------------------*\nMODULE status_0200 OUTPUT.\n* SET PF-STATUS 'xxxxxxxx'.\n  SET TITLEBAR 'T0200'. \" [M] Screen 이동 연습 - 두번째 화면\nENDMODULE.\n\n*=====================================================================*\n* [I01] PAI Modules   (원래 Include MZABAP_JHY_04_04I01)\n*=====================================================================*\n*&---------------------------------------------------------------------*\n*&      Module  EXIT  INPUT\n*&---------------------------------------------------------------------*\nMODULE exit INPUT.\n\n  CASE ok_code.\n    WHEN 'EXIT'.\n      LEAVE PROGRAM.\n    WHEN 'CANC'.\n      LEAVE TO SCREEN 0.\n  ENDCASE.\n\nENDMODULE.\n*&---------------------------------------------------------------------*\n*&      Module  USER_COMMAND_0100  INPUT\n*&---------------------------------------------------------------------*\nMODULE user_command_0100 INPUT.\n\n  CASE ok_code.\n    WHEN 'BACK'.\n      LEAVE TO SCREEN 0.\n    WHEN 'MOVE'.\n      SET SCREEN 0200.\n    WHEN 'CALL'.\n      CALL SCREEN 0200.\n  ENDCASE.\n\nENDMODULE.\n", "f04_0100": "PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE clear_ok_code.\n\nPROCESS AFTER INPUT.\n  MODULE exit AT EXIT-COMMAND.\n  MODULE user_command_0100.\n", "f04_0200": "PROCESS BEFORE OUTPUT.\n  MODULE STATUS_0200.\n*\nPROCESS AFTER INPUT.\n* MODULE USER_COMMAND_0200.\n", "o04_05": "*&---------------------------------------------------------------------*\n*& Module Pool      SAPMYG##_ABAP_04_05\n*&---------------------------------------------------------------------*\n*& [M] 계산기 예제\n*& (자습용 통합본: 원래 Include들을 메인 프로그램 하나에 합쳤어요)\n*&---------------------------------------------------------------------*\nPROGRAM sapmyg##_abap_04_05.\n\n*=====================================================================*\n* [TOP] Global Data   (원래 Include MZABAP_JHY_04_05TOP)\n*=====================================================================*\n* 화면의 FUNCTION CODE를 위한 변수 선언\nDATA ok_code LIKE sy-ucomm.\n\n* 계산된 결과값\nDATA: gv_result     TYPE c LENGTH 30,\n      gv_result_raw TYPE c LENGTH 30,\n      gv_input      TYPE c LENGTH 30,\n      gv_input_tmp  TYPE c LENGTH 30,\n      gv_memory     TYPE c LENGTH 30,\n      gv_operator   TYPE c LENGTH 30,\n      gv_op_set     TYPE c,\n      gv_length     TYPE i,\n      gv_length_m   TYPE i.\n\n*=====================================================================*\n* [O01] PBO Modules   (원래 Include MZABAP_JHY_04_05O01)\n*=====================================================================*\n*&---------------------------------------------------------------------*\n*& Module STATUS_0100 OUTPUT\n*&---------------------------------------------------------------------*\nMODULE status_0100 OUTPUT.\n  SET PF-STATUS 'S0100'.\n  SET TITLEBAR  'T0100'. \" [M] 계산기 예제\nENDMODULE.\n*&---------------------------------------------------------------------*\n*& Module CLEAR_OK_CODE OUTPUT\n*&---------------------------------------------------------------------*\nMODULE clear_ok_code OUTPUT.\n\n  CLEAR ok_code.\n\nENDMODULE.\n*&---------------------------------------------------------------------*\n*& Module CONVERT_CALC_OUTPUT_0100 OUTPUT\n*&---------------------------------------------------------------------*\nMODULE convert_calc_output_0100 OUTPUT.\n  PERFORM convert_calc_output.\nENDMODULE.\n\n*=====================================================================*\n* [I01] PAI Modules   (원래 Include MZABAP_JHY_04_05I01)\n*=====================================================================*\n*&---------------------------------------------------------------------*\n*&      Module  EXIT  INPUT\n*&---------------------------------------------------------------------*\nMODULE exit INPUT.\n\n  CASE ok_code.\n    WHEN 'EXIT'.\n      LEAVE PROGRAM.\n    WHEN 'CANC'.\n      LEAVE TO SCREEN 0.\n  ENDCASE.\nENDMODULE.\n\n*&---------------------------------------------------------------------*\n*&      Module  USER_COMMAND_0100  INPUT\n*&---------------------------------------------------------------------*\nMODULE user_command_0100 INPUT.\n\n  CASE ok_code.\n    WHEN 'BACK'.\n      LEAVE TO SCREEN 0.\n    WHEN 'CLEAR'.\n      PERFORM refresh_calc.\n    WHEN 'CALC'.\n      PERFORM calculate_result.\n    WHEN 'OP_ADD' OR 'OP_SUB' OR 'OP_MUL' OR 'OP_DIV'.\n      PERFORM set_operation.\n    WHEN 'MR' OR 'M+' OR 'M-' OR 'MC'.\n      PERFORM calculator_memory USING ok_code.\n    WHEN OTHERS.\n      PERFORM calculator_input USING ok_code.\n  ENDCASE.\n\nENDMODULE.\n\n*=====================================================================*\n* [F01] FORM Routines   (원래 Include MZABAP_JHY_04_05F01)\n*=====================================================================*\n*----------------------------------------------------------------------*\n* Form  CONVERT_CALC_OUTPUT\n*----------------------------------------------------------------------*\n* Perform calc data for screen output\n*----------------------------------------------------------------------*\nFORM convert_calc_output.\n\n  DATA lv_num1 LIKE gv_result_raw.\n  DATA lv_num2 LIKE gv_result_raw.\n\n  SPLIT gv_result_raw AT '.' INTO lv_num1 lv_num2.\n\n  TRY.\n      gv_result = |{ CONV int8( lv_num1 ) NUMBER = USER }|.\n      IF gv_result_raw CA '.'.\n        gv_result = |{ gv_result }.{ lv_num2 }|.\n      ENDIF.\n      gv_result = |{ gv_result ALIGN = RIGHT WIDTH = 16 }|.\n    CATCH cx_root INTO DATA(lx_root).\n      MESSAGE lx_root->get_text( ) TYPE 'I'.\n  ENDTRY.\n\n\n\nENDFORM.\n*----------------------------------------------------------------------*\n* Form  REFRESH_CALC\n*----------------------------------------------------------------------*\n* Refresh calculator\n*----------------------------------------------------------------------*\nFORM refresh_calc.\n\n  CLEAR: gv_result_raw,\n         gv_input,\n         gv_input_tmp,\n         gv_op_set,\n         gv_operator.\n\nENDFORM.\n*----------------------------------------------------------------------*\n* Form  CALCULATE_RESULT\n*----------------------------------------------------------------------*\n* Calculate result of operation\n*----------------------------------------------------------------------*\nFORM calculate_result.\n\n  CATCH SYSTEM-EXCEPTIONS arithmetic_errors = 4\n                          conversion_errors = 8.\n\n    CHECK gv_input_tmp IS NOT INITIAL\n      AND gv_input     IS NOT INITIAL.\n\n    CASE gv_operator.\n      WHEN 'OP_ADD'.\n        gv_input = gv_input_tmp + gv_input.\n      WHEN 'OP_SUB'.\n        gv_input = gv_input_tmp - gv_input.\n      WHEN 'OP_MUL'.\n        gv_input = gv_input_tmp * gv_input.\n      WHEN 'OP_DIV'.\n        IF gv_input EQ 0.\n          gv_input = 'DIV/0'.\n        ELSE.\n          gv_input = gv_input_tmp / gv_input.\n        ENDIF.\n    ENDCASE.\n\n  ENDCATCH.\n\n  IF sy-subrc <> 0.\n*   \" 계산할 수 있는 범위를 초과했습니다.\n    MESSAGE TEXT-E01 TYPE 'I' DISPLAY LIKE 'E'.\n    EXIT.\n  ENDIF.\n\n  gv_result_raw = gv_input.\n  IF gv_result_raw CA '*'.\n*   \" 계산할 수 있는 범위를 초과했습니다.\n    MESSAGE TEXT-E01 TYPE 'I' DISPLAY LIKE 'E'.\n    EXIT.\n  ENDIF.\n\n  CLEAR: gv_input_tmp,gv_op_set.\n\nENDFORM.\n*----------------------------------------------------------------------*\n* Form  SET_OPERATION\n*----------------------------------------------------------------------*\n* Set calculator operation\n*----------------------------------------------------------------------*\nFORM set_operation.\n\n  IF NOT gv_input_tmp IS INITIAL AND gv_operator EQ ok_code.\n    PERFORM calculate_result.\n  ENDIF.\n\n  gv_operator    = ok_code.\n  gv_op_set      = 'X'.\n  gv_input_tmp   = gv_input.\n\nENDFORM.                               \" SET_OPERATION\n*----------------------------------------------------------------------*\n* Form  CALCULATOR_INPUT\n*----------------------------------------------------------------------*\n* Function processing for calculator\n*----------------------------------------------------------------------*\nFORM calculator_input USING pv_input TYPE sy-ucomm.\n\n  IF gv_op_set IS NOT INITIAL.\n    CLEAR gv_op_set.\n    CLEAR gv_input.\n  ENDIF.\n\n  CASE pv_input.\n    WHEN '.'.\n      IF gv_input CA '.'.\n      ELSE.\n        gv_input = |{ gv_input }{ pv_input }|.\n      ENDIF.\n    WHEN OTHERS.\n      gv_input = |{ gv_input }{ pv_input }|.\n  ENDCASE.\n\n  gv_result_raw = gv_input.\n\n\nENDFORM.                               \" CALCULATOR_INPUT\n*&---------------------------------------------------------------------*\n*& Form calculator_memory\n*&---------------------------------------------------------------------*\nFORM calculator_memory  USING pv_func LIKE sy-ucomm.\n\n  CASE pv_func.\n    WHEN 'MC'.\n      gv_memory = '0'.\n    WHEN 'MR'.\n      IF gv_memory IS INITIAL.\n        gv_input = '0'.\n      ELSE.\n        gv_input = gv_memory.\n      ENDIF.\n      CLEAR gv_op_set.\n    WHEN 'M+'.\n      ADD gv_input TO gv_memory.\n    WHEN 'M-'.\n      SUBTRACT gv_input FROM gv_memory.\n  ENDCASE.\n\nENDFORM.\n", "f05_0100": "PROCESS BEFORE OUTPUT.\n  MODULE status_0100.\n  MODULE clear_ok_code.\n  MODULE convert_calc_output_0100.\n*\nPROCESS AFTER INPUT.\n  MODULE exit AT EXIT-COMMAND.\n  MODULE user_command_0100.\n"};      // 원본·Flow Logic 전체
+const PATCH = {"r00_1": {"b": "o04_00", "p": [[33, 0, ["DATA gv_currcode TYPE scarr-currcode.   \" 현업 요청: 통화 표시"]], [125, 1, ["  CLEAR: gv_carrname, gv_currcode."]], [127, 1, ["  SELECT SINGLE carrname currcode"]], [129, 1, ["         INTO (gv_carrname, gv_currcode)"]]]}, "r00_2": {"b": "o04_04", "p": [[36, 1, ["  SET PF-STATUS 'S0100'. \" 현업 요청: 0100과 같은 버튼을 0200에서도 쓴다"]], [71, 0, ["*&---------------------------------------------------------------------*", "*&      Module  USER_COMMAND_0200  INPUT", "*&---------------------------------------------------------------------*", "* 현업 요청: 0200 화면에서 뒤로 가기", "MODULE user_command_0200 INPUT."]], [72, 0, ["  CASE ok_code.", "    WHEN 'BACK'.", "      LEAVE TO SCREEN 0.", "  ENDCASE.", "", "ENDMODULE.", ""]]]}, "r00_2_f": {"b": "f04_0200", "p": [[2, 0, ["  MODULE CLEAR_OK_CODE."]], [4, 1, ["  MODULE EXIT AT EXIT-COMMAND.", "  MODULE USER_COMMAND_0200."]]]}, "r00_3": {"b": "o04_05", "p": [[82, 0, ["    WHEN 'DEL'.                  \" 현업 요청: 한 글자 지우기", "      PERFORM delete_last_char."]], [240, 0, ["*&---------------------------------------------------------------------*", "*& Form delete_last_char", "*&---------------------------------------------------------------------*", "* 현업 요청: 입력 중인 숫자에서 마지막 한 글자만 지운다", "FORM delete_last_char."]], [241, 0, ["  DATA lv_len TYPE i.", "", "  \" 연산자를 막 누른 뒤에는 지울 입력이 없다", "  CHECK gv_op_set IS INITIAL.", "  CHECK gv_input  IS NOT INITIAL.", "", "  lv_len = STRLEN( gv_input ).", "  lv_len = lv_len - 1.", "", "  IF lv_len > 0.", "    gv_input = gv_input(lv_len).   \" 앞에서 lv_len 글자만 남긴다", "  ELSE.", "    CLEAR gv_input.", "  ENDIF.", "", "  gv_result_raw = gv_input.", "", "ENDFORM.", ""]]]}};    // 문제마다 원본에서 바뀐 줄만
+function rawSrc(key){
+  if(SRC[key] !== undefined) return SRC[key];
+  const p = PATCH[key]; const lines = SRC[p.b].split('\n');
+  for(let i = p.p.length - 1; i >= 0; i--){ const [at, del, add] = p.p[i]; lines.splice(at, del, ...add); }
+  return lines.join('\n');
+}
+// ABAP 글자 색칠 (build.py의 hl_code와 같은 규칙)
+const KW = new Set('REPORT TYPES TYPE DATA PARAMETERS SELECTION-SCREEN SKIP LIKE TABLES BEGIN OF END LENGTH DECIMALS WRITE ULINE CLEAR SELECT FROM INTO TABLE LOOP AT ENDLOOP APPEND INSERT INDEX READ WITH KEY MODIFY IF ELSE ENDIF EQ NE CASE WHEN ENDCASE PERFORM FORM ENDFORM CALL METHOD EXPORTING IMPORTING CHANGING TRY CATCH ENDTRY MESSAGE START-OF-SELECTION INITIALIZATION TYPE-POOLS CONSTANTS VALUE STANDARD SORTED UNIQUE NON-UNIQUE HEADER LINE OCCURS CORRESPONDING FIELDS FORMAT COLOR RESET INTENSIFIED OFF FIRST LAST ENDAT REF TO AS ICON CHECKBOX RADIOBUTTON GROUP CURRENCY BREAK-POINT TO'.split(' '));
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+function hlLine(line){
+  if(line.startsWith('*')) return '<span class="c">'+esc(line)+'</span>';
+  const flush = b => b.split(/([A-Za-z_][A-Za-z0-9_\-]*)/).map(p => KW.has(p.toUpperCase()) ? '<span class="k">'+esc(p)+'</span>' : esc(p)).join('');
+  let out = '', buf = '', i = 0; const n = line.length;
+  while(i < n){
+    const ch = line[i];
+    if(ch === "'"){
+      let j = i + 1;
+      while(j < n){ if(line[j] === "'"){ if(j+1 < n && line[j+1] === "'"){ j += 2; continue; } break; } j++; }
+      out += flush(buf); buf = ''; out += '<span class="s">'+esc(line.slice(i, j+1))+'</span>'; i = j + 1;
+    } else if(ch === '"'){
+      out += flush(buf); buf = ''; out += '<span class="c">'+esc(line.slice(i))+'</span>'; i = n;
+    } else { buf += ch; i++; }
+  }
+  return out + flush(buf);
+}
+function renderCode(el){
+  const cid = el.dataset.cid;
+  const lines = getSrc(cid).replace(/\n+$/,'').split('\n');
+  const chg = new Set((el.dataset.chg || '').split(',').filter(Boolean).map(Number));   // 추가 요청 예시 답안: 바뀐 줄
+  el.innerHTML = lines.map((l,i) => '<div class="ln'+(chg.has(i+1)?' chg':'')+'" id="'+cid+'-L'+(i+1)+'"><span class="no">'+(i+1)+'</span><span class="tx">'+(hlLine(l) || ' ')+'</span></div>').join('');
+  el.dataset.done = '1';
+}
+function renderIn(d){ d.querySelectorAll(':scope > .code').forEach(el => { if(!el.dataset.done) renderCode(el); }); }
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){} if(typeof cloudTouch==='function') cloudTouch(k);},
+  put(k,v){try{localStorage.setItem(k,v)}catch(e){}},          // 서버에서 받은 값 넣기 (다시 올리지 않음)
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const numEl = document.getElementById('num');
+const named = [...document.querySelectorAll('.nm')];
+named.forEach(el => el.dataset.orig = el.innerHTML);
+function applyNum(){
+  const n = numEl.value.trim();
+  named.forEach(el => {
+    el.innerHTML = n ? el.dataset.orig.replaceAll('YG##','YG'+n).replaceAll('yg##','yg'+n) : el.dataset.orig;
+  });
+  document.querySelectorAll('.code[data-done]').forEach(renderCode);   // 이미 펼친 소스는 새 번호로 다시 그림
+}
+numEl.value = store.get('ss_num') || '';
+numEl.addEventListener('input', () => { numEl.value = numEl.value.replace(/\D/g,''); store.set('ss_num', numEl.value); applyNum(); });
+applyNum();
+
+function getSrc(key){
+  const n = numEl.value.trim();
+  let s = rawSrc(key);
+  return n ? s.replaceAll('YG##','YG'+n).replaceAll('yg##','yg'+n) : s;
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ok=document.execCommand('copy')}catch(_){}
+    ta.remove(); return ok;
+  }
+}
+document.querySelectorAll('.cp').forEach(b => b.addEventListener('click', async ev => {
+  ev.preventDefault(); ev.stopPropagation();
+  const ok = await copyText(getSrc(b.dataset.src));
+  const t = b.textContent; b.textContent = ok ? '복사됨' : '복사 실패'; b.classList.add('done');
+  setTimeout(()=>{ b.textContent = t; b.classList.remove('done'); }, 1200);
+}));
+
+// 풀었음 체크
+const bugs = [...document.querySelectorAll('.bug')];
+const progEl = document.getElementById('prog');
+function updProg(){
+  const n = bugs.filter(b=>b.classList.contains('solved')).length;
+  progEl.innerHTML = `${n} / 3 해결<div class="bar"><i style="width:${Math.round(n*100/3)}%"></i></div>`;
+}
+bugs.forEach(b => {
+  const key = 'ss_solved_04_' + b.id;
+  const lab = document.createElement('label'); lab.className='chk';
+  const cb = document.createElement('input'); cb.type='checkbox';
+  cb.checked = store.get(key) === '1';
+  const sideA=()=>document.querySelector('.side a[href="#'+b.id+'"]');
+  const sync=()=>{ b.classList.toggle('solved', cb.checked); const a=sideA(); if(a) a.classList.toggle('ok', cb.checked); };
+  b._reload=()=>{ cb.checked = store.get(key) === '1'; sync(); };
+  sync();
+  cb.addEventListener('change', ()=>{ store.set(key, cb.checked?'1':'0'); sync(); updProg(); });
+  lab.append(cb, '풀었음');
+  b.querySelector('.bh').insertBefore(lab, b.querySelector('.bh .cp'));
+});
+updProg();
+
+// ---- 예상해 보기 메모 ----
+const PICK = {};
+function judge(box){
+  const a = PICK[box.dataset.k]; const st = box.querySelector('.gstat');
+  const l = box.querySelector('[data-g="l"] .chip.on'), t = box.querySelector('[data-g="t"] .chip.on');
+  const sm = box.closest('details').querySelector('summary');
+  sm.classList.remove('hit');
+  document.querySelectorAll('.side a[href="#'+box.closest('.bug').id+'"]').forEach(x=>x.classList.remove('hit'));
+  if(!a || !l || !t){ st.className='gstat'; st.textContent=''; return; }
+  const L=l.dataset.v, T=t.dataset.v;
+  const atL = a.filter(x=>x.l.includes(L));           // 이 위치를 정답으로 보는 시각들
+  const okL = atL.length>0;
+  const okT = okL ? atL.some(x=>x.t.includes(T)) : a.some(x=>x.t.includes(T));
+  sm.classList.toggle('hit', okL && okT);
+  document.querySelectorAll('.side a[href="#'+box.closest('.bug').id+'"]').forEach(x=>x.classList.toggle('hit', okL && okT));
+  if(okL && okT){ st.className='gstat ok'; st.textContent='🎯 핵심 단서를 짚었어요!'; }
+  else if(okL){ st.className='gstat part'; st.textContent='📍 위치는 맞았어요. 실수 종류를 다시 생각해 보세요.'; }
+  else if(okT){ st.className='gstat part'; st.textContent='🧩 실수 종류는 맞았어요. 위치를 다시 생각해 보세요.'; }
+  else { st.className='gstat part'; st.textContent='🤔 둘 다 다시 생각해 보세요.'; }
+}
+document.querySelectorAll('.pick').forEach(box=>{
+  const k = 'ss_pick_04_' + box.dataset.k;
+  const saved = (store.get(k)||'|').split('|');
+  box.querySelectorAll('.chips').forEach((g,i)=>{
+    g.querySelectorAll('.chip').forEach(c=>{
+      if(c.dataset.v === saved[i]) c.classList.add('on');
+      c.addEventListener('click',()=>{
+        g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===c));
+        const v = [...box.querySelectorAll('.chips')].map(gg=>{const o=gg.querySelector('.chip.on'); return o?o.dataset.v:'';});
+        store.set(k, v.join('|')); judge(box);
+      });
+    });
+  });
+  box._reload=()=>{
+    const sv=(store.get(k)||'|').split('|');
+    box.querySelectorAll('.chips').forEach((g,i)=>g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.v===sv[i])));
+    judge(box);
+  };
+  judge(box);
+});
+document.querySelectorAll('.memo textarea').forEach(ta=>{
+  const k='ss_guess_04_'+ta.dataset.k;
+  ta.value=store.get(k)||'';
+  ta.addEventListener('input',()=>store.set(k,ta.value));
+  ta._reload=()=>{ ta.value=store.get(k)||''; };
+});
+function reloadAll(){
+  bugs.forEach(b=>b._reload());
+  document.querySelectorAll('.pick').forEach(b=>b._reload());
+  document.querySelectorAll('.memo textarea').forEach(t=>t._reload());
+  updProg();
+}
+
+
+// ---- 사이드바 / 맨 위로 ----
+(function(){
+  const hdr=document.querySelector('header');
+  const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');
+  setH(); addEventListener('resize',setH);
+  const side=document.getElementById('side');
+  document.getElementById('tg').addEventListener('click',()=>document.body.classList.toggle('side-open'));
+  // 넓은 화면: 목차 접기/펴기
+  const tab=document.getElementById('sideTab');
+  const setHide=h=>{ document.body.classList.toggle('side-hide',h); tab.title=h?'목차 펴기':'목차 접기'; };
+  // 페이지를 열 때는 항상 펼친 상태로 시작 (접은 건 그 페이지에서만)
+  setHide(false);
+  tab.addEventListener('click',()=>{ setHide(!document.body.classList.contains('side-hide')); });
+  side.addEventListener('click',e=>{ if(e.target.closest('a')) document.body.classList.remove('side-open'); });
+  const top=document.getElementById('totop');
+  addEventListener('scroll',()=>top.classList.toggle('show',scrollY>400),{passive:true});
+  top.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+  // 현재 위치 표시
+  const sl=[...side.querySelectorAll('a')];
+  const targets=sl.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  function mark(){
+    const y=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||60)+100;
+    let curMain=null,curSub=null;
+    targets.forEach(t=>{ if(t.getBoundingClientRect().top-y<=0){ if(t.tagName==='SECTION') {curMain=t.id; curSub=null;} else curSub=t.id; } });
+    if(!curMain && targets[0]) curMain=targets[0].id;
+    // 맨 아래까지 내렸으면 마지막 항목들은 기준선까지 올라오지 못하니, 화면에 보이는 마지막 항목을 현재 위치로 본다
+    if(innerHeight+scrollY >= document.documentElement.scrollHeight-4){
+      targets.forEach(t=>{ if(t.getBoundingClientRect().top < innerHeight-80){ if(t.tagName==='SECTION'){curMain=t.id;curSub=null;} else curSub=t.id; } });
+      const box=side.querySelector('.side-in'); if(box) box.scrollTop=box.scrollHeight;
+    }
+    sl.forEach(a=>{const id=a.getAttribute('href').slice(1); a.classList.toggle('on', id===curMain || id===curSub);});
+    document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curMain));
+    // 본문을 따라 목차도 스크롤: 지금 보고 있는 항목이 목차 밖으로 나가면 목차를 그쪽으로 옮긴다
+    const box=side.querySelector('.side-in'), cur=side.querySelector('a.sub.on')||side.querySelector('a.on');
+    if(box && cur && box.offsetParent!==null){
+      const br=box.getBoundingClientRect(), cr=cur.getBoundingClientRect();
+      if(cr.top < br.top+40 || cr.bottom > br.bottom-40) box.scrollTop += (cr.top - br.top) - box.clientHeight/3;
+    }
+  }
+  addEventListener('scroll',mark,{passive:true}); mark();
+})();
+
+// ---- 이름 클릭 복사 ----
+document.addEventListener('click', async e => {
+  const el = e.target.closest('.nm'); if(!el) return;
+  const t = el.textContent.trim();
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch(__){} ta.remove(); }
+  el.classList.add('copied'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('copied'),1000);
+});
+
+// 다른 문제를 열거나 고르면, 나머지 문제의 펼친 부분은 접는다
+function foldOthers(cur){
+  const top = cur ? cur.getBoundingClientRect().top : 0;
+  document.querySelectorAll('.bug').forEach(b=>{
+    if(b===cur) return;
+    b.querySelectorAll('details[open]').forEach(d=>d.open=false);
+  });
+  if(cur){ const d = cur.getBoundingClientRect().top - top; if(d) window.scrollBy(0, d); }
+}
+document.querySelectorAll('.bug details').forEach(d=>{
+  d.addEventListener('toggle',()=>{ if(d.open) foldOthers(d.closest('.bug')); });
+});
+document.querySelectorAll('.side a, .rail a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    const id=(a.getAttribute('href')||'').slice(1); const b=id && document.getElementById(id);
+    if(b && b.classList.contains('bug')) foldOthers(b);
+  }, true);
+});
+
+// 화면 그림: 클릭하면 팝업으로 크게 보기 (ESC·바깥 클릭으로 닫기, ←/→로 같은 프로그램 그림 넘기기)
+(function(){
+  const lb=document.createElement('div'); lb.className='lb';
+  lb.innerHTML='<button class="x" title="닫기 (ESC)">✕</button><button class="pv" title="이전 (←)">‹</button><button class="nx" title="다음 (→)">›</button><img alt=""><div class="cap"></div>';
+  document.body.appendChild(lb);
+  const img=lb.querySelector('img'), cap=lb.querySelector('.cap');
+  let list=[], i=0;
+  function show(){
+    const a=list[i]; img.src=a.getAttribute('href');
+    cap.textContent=a.closest('figure').querySelector('figcaption').textContent;
+    if(list.length>1){ const s=document.createElement('span'); s.textContent=(i+1)+' / '+list.length; cap.appendChild(s); }
+    lb.querySelector('.pv').style.display=lb.querySelector('.nx').style.display=list.length>1?'':'none';
+  }
+  function close(){ lb.classList.remove('on'); img.removeAttribute('src'); }
+  const step=d=>{ i=(i+d+list.length)%list.length; show(); };
+  document.querySelectorAll('.shots figure a').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0) return;   // Ctrl+클릭은 예전처럼 새 탭
+      e.preventDefault();
+      list=[...a.closest('.shotgrid').querySelectorAll('figure a')]; i=list.indexOf(a);
+      show(); lb.classList.add('on');
+    });
+  });
+  lb.addEventListener('click',e=>{ if(e.target===lb||e.target.classList.contains('x')) close(); });
+  lb.querySelector('.pv').addEventListener('click',e=>{e.stopPropagation();step(-1);});
+  lb.querySelector('.nx').addEventListener('click',e=>{e.stopPropagation();step(1);});
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('on')) return;
+    if(e.key==='Escape') close(); else if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1);
+  });
+})();
+
+// 진행 방법: 접은 상태 기억
+(function(){ const d=document.getElementById('intro'); if(!d) return;
+  if(store.get('ss_intro_closed')==='0') d.open=true;   // 기본은 접힘. 펼쳐 둔 적이 있으면 펼친다
+  d.addEventListener('toggle',()=>store.put('ss_intro_closed', d.open?'0':'1')); })();
+// 소스는 펼칠 때 처음 그린다
+document.querySelectorAll('details').forEach(d => {
+  if(d.querySelector(':scope > .code')){
+    d.addEventListener('toggle', () => { if(d.open) renderIn(d); });
+    if(d.open) renderIn(d);
+  }
+});
+
+// ---- 로그인하면 서버에도 저장 (로그인 창은 auth.js) ----
+const PKG = '04';
+const K_SOLVED = 'ss_solved_'+PKG+'_', K_PICK = 'ss_pick_'+PKG+'_', K_MEMO = 'ss_guess_'+PKG+'_';
+const cloud = { queue: new Set(), timer: null };
+const saveSt = document.getElementById('saveSt');
+function setSt(t, err){ saveSt.textContent = t; saveSt.classList.toggle('err', !!err); }
+function bugOf(k){
+  for(const p of [K_SOLVED, K_PICK, K_MEMO]) if(k.startsWith(p)) return k.slice(p.length);
+  return null;
+}
+function itemOf(id){
+  const sm = document.querySelector('#'+id+' .guess summary');
+  return { bug:id, solved: store.get(K_SOLVED+id)==='1', pick: store.get(K_PICK+id)||'',
+           hit: !!(sm && sm.classList.contains('hit')), memo: (store.get(K_MEMO+id)||'').slice(0,2000) };
+}
+function hasLocal(id){ const it=itemOf(id); return it.solved || it.pick.replace('|','') || it.memo; }
+function cloudTouch(k){
+  if(!SS.token) return;
+  const id = bugOf(k); if(!id) return;
+  cloud.queue.add(id); setSt('저장 중…');
+  clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudFlush, k.startsWith(K_MEMO) ? 1500 : 600);
+}
+async function cloudFlush(keepalive){
+  if(!SS.token || !cloud.queue.size) return;
+  const ids = [...cloud.queue]; cloud.queue.clear();
+  try{
+    await SS.rpc('ss_save', {p_token:SS.token, p_pkg:PKG, p_items: ids.map(itemOf)}, keepalive);
+    setSt('저장됨 ✓');
+  }catch(e){
+    ids.forEach(x=>cloud.queue.add(x));
+    if(/NOT_LOGGED_IN/.test(e.message)){ SS.logoutLocal(); setSt('로그인이 풀렸어요', true); return; }
+    setSt('저장 실패 · 다시 시도할게요', true);
+    clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudFlush, 5000);
+  }
+}
+SS.beforeLogout = () => cloudFlush();
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') cloudFlush(true); });
+// 서버 기록을 받아 화면에 반영. 서버에 없는 이 기기 기록은 올린다
+async function cloudLoad(){
+  if(!SS.token) return;
+  setSt('불러오는 중…');
+  let rows;
+  try{ rows = await SS.rpc('ss_load', {p_token:SS.token, p_pkg:PKG}); }
+  catch(e){
+    if(/NOT_LOGGED_IN/.test(e.message)){ SS.logoutLocal(); setSt('다시 로그인해 주세요', true); }
+    else setSt('불러오기 실패', true);
+    return;
+  }
+  const got = new Set();
+  rows.forEach(r=>{
+    if(!document.getElementById(r.bug)) return;
+    got.add(r.bug);
+    store.put(K_SOLVED+r.bug, r.solved ? '1' : '0');
+    if(r.pick) store.put(K_PICK+r.bug, r.pick); else store.del(K_PICK+r.bug);
+    if(r.memo) store.put(K_MEMO+r.bug, r.memo); else store.del(K_MEMO+r.bug);
+  });
+  reloadAll();
+  bugs.forEach(b=>{ if(!got.has(b.id) && hasLocal(b.id)) cloud.queue.add(b.id); });
+  if(cloud.queue.size) await cloudFlush(); else setSt('불러옴 ✓');
+}
+let wasIn = !!SS.token;
+SS.onChange(()=>{ if(SS.token && !wasIn){ reloadAll(); cloudLoad(); } if(!SS.token){ setSt(''); reloadAll(); } wasIn = !!SS.token; });
+cloudLoad();
+// ---- 이해가 안 돼요 (질문 남기기) ----
+const Q = {};            // 문제 id → 내 질문
+const asks = [...document.querySelectorAll('.ask')];
+let qReady = true;       // 서버에 질문 기능이 없으면 false (숨김)
+const qEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qTime = t => t ? new Date(t).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+const qSeenObs = 'IntersectionObserver' in window ? new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  const id = e.target.closest('.ask').dataset.k, q = Q[id];
+  qSeenObs.unobserve(e.target);
+  if(!q || q.seen || !SS.token) return;
+  setTimeout(()=>{   // 잠깐이라도 보이고 나서 읽음 처리
+    q.seen = true; e.target.classList.remove('new'); const nb = e.target.querySelector('.new-b'); if(nb) nb.remove(); qSide(id);
+    SS.rpc('ss_q_seen', {p_token:SS.token, p_pkg:PKG, p_bug:id}).catch(()=>{});
+  }, 1200);
+}), {threshold:.6}) : null;
+function qSide(id){
+  const a = document.querySelector('.side a[href="#'+id+'"]'); if(!a) return;
+  let m = a.querySelector('.qm'); const q = Q[id];
+  const t = !q ? '' : q.open ? '🙋' : '💬';
+  if(!t){ if(m) m.remove(); return; }
+  if(!m){ m = document.createElement('span'); m.className = 'qm'; a.append(m); }
+  m.textContent = t; m.title = q.open ? '질문 남김 · 답변 기다리는 중' : '답변 왔어요';
+}
+function drawAsk(box, mode){
+  const id = box.dataset.k, q = Q[id];
+  box.hidden = !qReady;
+  if(mode === 'edit'){
+    box.innerHTML = `<div class="ask-row"><b>🙋 질문 남기기</b><small>관리자가 보고 이 자리에 답을 달아 줘요.</small></div>
+      <textarea maxlength="1000" placeholder="어디가 이해가 안 되는지 적어 주세요. 비워 두고 보내도 '이 문제 어려웠다'는 표시는 남아요."></textarea>
+      <div class="acts"><button type="button" class="pri" data-a="send">보내기</button><button type="button" data-a="cancel">취소</button><span class="ask-msg"></span></div>`;
+    const ta = box.querySelector('textarea'); ta.value = q ? q.body : ''; ta.focus();
+    return;
+  }
+  if(!q){
+    box.innerHTML = `<div class="ask-row"><button type="button" class="ask-btn" data-a="edit">🙋 이해가 안 돼요</button><small>모르는 부분을 남겨 두면 나중에 설명해 드려요.</small></div>`;
+  }else if(q.open){
+    const prev = q.answer ? `<details><summary>이전 답변 보기</summary><p>${qEsc(q.answer)}</p></details>` : '';
+    box.innerHTML = `<div class="ask-box wait"><div class="t"><b>🙋 질문 남김</b><small>${qTime(q.asked_at)} · 답변 기다리는 중</small></div>
+      ${q.body ? `<p>${qEsc(q.body)}</p>` : '<p class="empty">내용 없이 표시만 남겼어요.</p>'}${prev}
+      <div class="acts"><button type="button" data-a="edit">고치기</button><button type="button" data-a="del">지우기</button><span class="ask-msg"></span></div></div>`;
+  }else{
+    box.innerHTML = `<div class="ask-box done${q.seen ? '' : ' new'}"><div class="t"><b>💬 답변</b>${q.seen ? '' : '<span class="new-b">새 답변</span>'}<small>${qTime(q.answered_at)}</small></div>
+      ${q.body ? `<p class="q">${qEsc(q.body)}</p>` : ''}<p>${qEsc(q.answer)}</p>
+      <div class="acts"><button type="button" data-a="edit">다시 질문하기</button><button type="button" data-a="del">지우기</button><span class="ask-msg"></span></div></div>`;
+    if(!q.seen && qSeenObs) qSeenObs.observe(box.querySelector('.ask-box'));
+  }
+}
+function qDrawAll(){ asks.forEach(b=>{ drawAsk(b); qSide(b.dataset.k); }); }
+asks.forEach(box=>box.addEventListener('click', async e=>{
+  const b = e.target.closest('button[data-a]'); if(!b) return;
+  const id = box.dataset.k, a = b.dataset.a, msg = () => box.querySelector('.ask-msg');
+  if(a === 'edit'){ if(!SS.token){ SS.openLogin && SS.openLogin(); return; } drawAsk(box, 'edit'); return; }
+  if(a === 'cancel'){ drawAsk(box); return; }
+  if(!SS.token){ SS.openLogin && SS.openLogin(); return; }
+  box.querySelectorAll('button').forEach(x=>x.disabled = true);
+  try{
+    if(a === 'send'){
+      const body = box.querySelector('textarea').value.trim().slice(0, 1000);
+      await SS.rpc('ss_q_ask', {p_token:SS.token, p_pkg:PKG, p_bug:id, p_body:body});
+      const old = Q[id] || {};
+      Q[id] = {...old, body, asked_at:new Date().toISOString(), open:true};
+    }
+    if(a === 'del'){
+      if(!confirm('이 질문을 지울까요?' + (Q[id] && Q[id].answer ? '\n받은 답변도 같이 지워져요.' : ''))) { box.querySelectorAll('button').forEach(x=>x.disabled = false); return; }
+      await SS.rpc('ss_q_delete', {p_token:SS.token, p_pkg:PKG, p_bug:id});
+      delete Q[id];
+    }
+    drawAsk(box); qSide(id);
+  }catch(err){
+    box.querySelectorAll('button').forEach(x=>x.disabled = false);
+    if(/NOT_LOGGED_IN/.test(err.message)){ SS.logoutLocal(); return; }
+    const m = msg(); if(m) m.textContent = '보내지 못했어요. 잠시 뒤에 다시 눌러 주세요.';
+  }
+}));
+async function qLoad(){
+  Object.keys(Q).forEach(k=>delete Q[k]);
+  if(SS.token){
+    try{ (await SS.rpc('ss_q_mine', {p_token:SS.token, p_pkg:PKG})).forEach(q=>{ Q[q.bug] = q; }); qReady = true; }
+    catch(e){
+      if(/NOT_LOGGED_IN/.test(e.message)) SS.logoutLocal();
+      else if(/could not find|does not exist|schema cache/i.test(e.message)) qReady = false;   // 아직 3_questions.sql 을 안 돌림
+    }
+  }
+  qDrawAll();
+  // 메인 페이지의 질문 바로가기로 들어왔으면, 답변을 그린 뒤 그 문제로 다시 맞춘다
+  if(!qLoad.done && /^#b\d{2}_\d+$/.test(location.hash)){ const t = document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView(); }
+  qLoad.done = true;
+}
+let qWasIn = !!SS.token;
+SS.onChange(()=>{ if(!!SS.token !== qWasIn){ qWasIn = !!SS.token; qLoad(); } });
+qLoad();
+// ---- 로그인해야 풀 수 있게 ----
+function gateSync(){
+  const on = !SS.token;
+  document.getElementById('gate').hidden = !on;
+  document.body.classList.toggle('locked', on);
+}
+document.getElementById('gateLogin').addEventListener('click', ()=>SS.openLogin && SS.openLogin());
+SS.onChange(gateSync);
+gateSync();
+</script>
+</body>
+</html>

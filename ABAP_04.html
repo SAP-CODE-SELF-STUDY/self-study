@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAP 자습 04 · Screen (Module Pool)</title>
+<title>에러 수정 04 · Screen (Module Pool)</title>
 <style>
 :root{
   --bg:#f6f7f9; --card:#fff; --line:#e2e5ea; --tx:#1f2430; --sub:#5b6474;
@@ -329,6 +329,36 @@ section>details.orig+details.orig{border-top:none}
 .ask-box details p{margin:4px 0 0}
 .ask-msg{font-size:12.5px;color:#c0392b;margin-left:4px}
 .side a .qm{margin-left:3px;font-size:11px}
+/* 제목 앞 홈 아이콘 */
+h1 .home-a{white-space:nowrap}
+h1 .home-ico{width:1em;height:1em;vertical-align:-0.12em;margin-right:5px}
+/* 제목의 에러 수정 / 추가 요청 표시 */
+h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-right:6px;vertical-align:0.15em}
+h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
+h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
+@media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
+/* 추가 요청 */
+.ln.chg{background:rgba(96,150,240,.22)}
+.ln.chg .no{color:#9cc3f0}
+.bug.req{border-left-color:#9cc3f0}
+.bug.req.solved{border-left-color:#7cc29d}
+.kind.dev{background:#e8f0fd;color:#2f5fd0}
+.kind.biz{background:#f1ecfa;color:#6b4fa0}
+.rq-title{font-weight:600;font-size:15px}
+.rq-pid{background:#e8f0fd!important;color:#2f5fd0!important}
+.bug.req .pname{margin:0 0 10px}
+.bug.req .dim{color:var(--sub);font-size:13px}
+.rq{display:grid;grid-template-columns:4.2em 1fr;gap:10px;padding:10px 14px;margin:10px 0 0;border:1px solid #cddcf5;border-radius:8px 8px 0 0;background:#f4f8ff;font-size:14.5px;line-height:1.65}
+.rq b{color:#2f5fd0}
+.refs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:9px 14px;margin:0 0 10px;border:1px solid #cddcf5;border-top:none;border-radius:0 0 8px 8px;background:#fff;font-size:13.5px}
+.refs b{margin-right:4px}
+.refs a{color:#2f5fd0;text-decoration:none;border:1px solid #cddcf5;border-radius:999px;padding:1px 10px;background:#f4f8ff}
+.refs a:hover{border-color:#2f5fd0}
+.rq-scr ol{margin:4px 0 0;padding-left:20px}.rq-scr li{margin:2px 0}
+.rq-memo{border-top:1px solid #eef0f3;padding:10px 2px}
+.rq-chk{background:#f3faf6;border-radius:8px;padding:8px 14px;margin:8px 0}
+.rq-chk ul{margin:4px 0 0;padding-left:20px}
+.rq-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
 /* 오른쪽 */
 .rc{background:none;border:none;border-radius:0;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
 .rc:last-child{border-bottom:none}
@@ -377,8 +407,8 @@ body.locked{overflow:hidden}
 <header>
   <div class="top">
     <button class="tg" id="tg" aria-label="목차">☰</button>
-    <h1><a href="index.html">SAP 자습</a> · 04. Screen (Module Pool)</h1>
-    <!--PKGNAV--><div class="pkgnav"><a class="pb" href="ABAP_03.html" title="이전 패키지">‹</a><details class="pkgdd"><summary>04 패키지 ▾</summary><div class="menu"><a href="ABAP_01.html"><b>01</b>타입 &amp; 변수 선언</a><a href="ABAP_02.html"><b>02</b>기본 문법</a><a href="ABAP_03.html"><b>03</b>Selection Screen</a><a href="ABAP_04.html" class=cur><b>04</b>Screen (Module Pool)</a><span><b>05</b>Modulization · 준비 중</span><span><b>06</b>Open SQL · 준비 중</span><span><b>07</b>ALV · 준비 중</span><span><b>08</b>심화 문법 · 준비 중</span><span><b>09</b>Control Framework · 준비 중</span><span><b>10</b>New Syntax · 준비 중</span><span><b>11</b>응용 예제 · 준비 중</span><span><b>99</b>분류전 예제 · 준비 중</span><hr><a href="index.html"><b>⌂</b>홈</a><a href="guide.html"><b>?</b>도움말</a></div></details><span class="pb off">›</span></div><script>document.addEventListener('click',e=>{document.querySelectorAll('.pkgdd[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});</script><!--/PKGNAV-->
+    <h1><a href="index.html" class="home-a" title="홈으로"><svg class="home-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="home-t">SAP 자습</span></a> · <span class="mode-b mb-bug">에러 수정</span>04. Screen (Module Pool)</h1>
+    <!--PKGNAV--><div class="pkgnav"><a class="pb" href="ABAP_03.html" title="이전 패키지">‹</a><details class="pkgdd"><summary>04 패키지 ▾</summary><div class="menu"><a href="ABAP_01.html"><b>01</b>타입 &amp; 변수 선언</a><a href="ABAP_02.html"><b>02</b>기본 문법</a><a href="ABAP_03.html"><b>03</b>Selection Screen</a><a href="ABAP_04.html" class=cur><b>04</b>Screen (Module Pool)</a><span><b>05</b>Modulization · 준비 중</span><span><b>06</b>Open SQL · 준비 중</span><span><b>07</b>ALV · 준비 중</span><span><b>08</b>심화 문법 · 준비 중</span><span><b>09</b>Control Framework · 준비 중</span><span><b>10</b>New Syntax · 준비 중</span><span><b>11</b>응용 예제 · 준비 중</span><span><b>99</b>분류전 예제 · 준비 중</span><hr><a href="REQ_04.html"><b>+</b>이 패키지 추가 요청</a><a href="bugs.html"><b>!</b>에러 수정 목록</a><a href="reqs.html"><b>+</b>추가 요청 목록</a><a href="index.html"><b>⌂</b>홈</a><a href="guide.html"><b>?</b>도움말</a></div></details><span class="pb off">›</span></div><script>document.addEventListener('click',e=>{document.querySelectorAll('.pkgdd[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});</script><!--/PKGNAV-->
     <label class="me">내 번호 G<input id="num" maxlength="2" placeholder="##"></label>
         <a class="hlink" href="guide.html">도움말</a>
     <button class="login" id="loginBtn" type="button">로그인</button><span class="sv" id="saveSt"></span>
@@ -768,7 +798,8 @@ function hlLine(line){
 function renderCode(el){
   const cid = el.dataset.cid;
   const lines = getSrc(cid).replace(/\n+$/,'').split('\n');
-  el.innerHTML = lines.map((l,i) => '<div class="ln" id="'+cid+'-L'+(i+1)+'"><span class="no">'+(i+1)+'</span><span class="tx">'+(hlLine(l) || ' ')+'</span></div>').join('');
+  const chg = new Set((el.dataset.chg || '').split(',').filter(Boolean).map(Number));   // 추가 요청 예시 답안: 바뀐 줄
+  el.innerHTML = lines.map((l,i) => '<div class="ln'+(chg.has(i+1)?' chg':'')+'" id="'+cid+'-L'+(i+1)+'"><span class="no">'+(i+1)+'</span><span class="tx">'+(hlLine(l) || ' ')+'</span></div>').join('');
   el.dataset.done = '1';
 }
 function renderIn(d){ d.querySelectorAll(':scope > .code').forEach(el => { if(!el.dataset.done) renderCode(el); }); }

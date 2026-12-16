@@ -396,7 +396,7 @@ body.locked{overflow:hidden}
       <li><b>버그 소스 복사</b>로 같은 프로그램에 덮어쓰고 활성화 → 실행해요. <b>번호가 같은 문제(예: 05-1, 05-2, 05-3)는 프로그램 하나(<code class="nm" data-name="YG##_ABAP_03_05">YG##_ABAP_03_05</code>)에 계속 덮어쓰면서 진행하는 걸 권장해요.</b> 프로그램을 문제마다 새로 만들 필요가 없어요.</li>
       <li class="key"><b>★ 버그를 먼저 재현해서 눈으로 확인해요.</b> 고치기 전에, 실행해서 "증상"이 정말 그렇게 나오는지 직접 봐요. 활성화 오류면 활성화해서 오류 메시지를 직접 띄워 봐요. 눈으로 확인하지 않고 고치면, 고친 뒤에도 뭐가 바뀌었는지 알 수 없어요.</li>
       <li>버그 소스를 보고 원인을 추리한 뒤, 디버거로 확인해요. 막히면 힌트를 하나씩 열어요. 🔍 추리해 보기에서는 디버거를 켜기 전에 위치와 실수 종류를 먼저 골라 봐요. 정확한 이름까지 몰라도 괜찮고, 맞았는지보다 추리하고 확인해 보는 게 중요해요.</li>
-      <li>고쳤으면 정답과 비교하고, 정답 맨 위의 핵심을 읽어요. 다음 문제는 그 문제의 버그 소스로 덮어쓰면 돼요.</li>
+      <li>고쳤으면 정답과 비교하고, 정답 맨 위의 핵심을 읽어요. 다 했으면 문제 제목 옆 <b>풀었음</b>에 체크해요. 체크해야 진행률과 마이페이지 기록에 남아요. 다음 문제는 그 문제의 버그 소스로 덮어쓰면 돼요.</li>
     </ol>
   </details>
 <section id="p00"><h2><span class="pid">00</span><span class="nm ttl" title="클릭하면 복사돼요">PARAMETERS와 SELECT-OPTIONS</span></h2>
@@ -724,7 +724,7 @@ WHEN pa_rj.  (오류 메시지)</pre></div></div></details>
 </main>
 <aside class="rail">
   <div class="rc"><h4>진행 순서</h4>
-    <ol><li>(선택) 원본 실행</li><li>버그 소스 덮어쓰기</li><li class="key">버그 재현: 증상을 눈으로 확인</li><li>디버거로 원인 찾기</li><li>정답의 핵심 읽기</li></ol></div>
+    <ol><li>(선택) 원본 실행</li><li>버그 소스 덮어쓰기</li><li class="key">버그 재현: 증상을 눈으로 확인</li><li>디버거로 원인 찾기</li><li>정답의 핵심 읽기</li><li class="key">풀었음 체크 <span style="color:#1e9e5a">✓</span></li></ol></div>
   <div class="rc"><h4>디버거 키</h4>
     <table><tr><th><kbd>F5</kbd></th><td>한 줄 (FORM 안으로)</td></tr><tr><th><kbd>F6</kbd></th><td>한 줄 (FORM은 한 번에)</td></tr><tr><th><kbd>F7</kbd></th><td>FORM 끝내고 돌아가기</td></tr><tr><th><kbd>F8</kbd></th><td>다음 브레이크포인트까지</td></tr></table>
     <a href="guide.html#debug">디버깅 도움말</a></div>
@@ -893,11 +893,12 @@ function reloadAll(){
   setH(); addEventListener('resize',setH);
   const side=document.getElementById('side');
   document.getElementById('tg').addEventListener('click',()=>document.body.classList.toggle('side-open'));
-  // 넓은 화면: 목차 접기/펴기 (기본은 펼침, 고른 상태는 기억)
+  // 넓은 화면: 목차 접기/펴기
   const tab=document.getElementById('sideTab');
   const setHide=h=>{ document.body.classList.toggle('side-hide',h); tab.title=h?'목차 펴기':'목차 접기'; };
-  setHide(store.get('ss_side_hide')==='1');
-  tab.addEventListener('click',()=>{ const h=!document.body.classList.contains('side-hide'); setHide(h); store.put('ss_side_hide',h?'1':'0'); });
+  // 페이지를 열 때는 항상 펼친 상태로 시작 (접은 건 그 페이지에서만)
+  setHide(false);
+  tab.addEventListener('click',()=>{ setHide(!document.body.classList.contains('side-hide')); });
   side.addEventListener('click',e=>{ if(e.target.closest('a')) document.body.classList.remove('side-open'); });
   const top=document.getElementById('totop');
   addEventListener('scroll',()=>top.classList.toggle('show',scrollY>400),{passive:true});

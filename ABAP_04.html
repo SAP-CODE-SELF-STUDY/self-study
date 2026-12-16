@@ -726,7 +726,7 @@ ENDIF.</pre></div></div></details>
 </main>
 <aside class="rail">
   <div class="rc"><h4>진행 순서</h4>
-    <ol><li>(선택) 원본 실행</li><li>버그 소스 덮어쓰기</li><li class="key">버그 재현: 증상을 눈으로 확인</li><li>디버거로 원인 찾기</li><li>정답의 핵심 읽기</li></ol></div>
+    <ol><li>(선택) 원본 실행</li><li>버그 소스 덮어쓰기</li><li class="key">버그 재현: 증상을 눈으로 확인</li><li>디버거로 원인 찾기</li><li>정답의 핵심 읽기</li><li class="key">풀었음 체크 <span style="color:#1e9e5a">✓</span></li></ol></div>
   <div class="rc"><h4>디버거 키</h4>
     <table><tr><th><kbd>F5</kbd></th><td>한 줄 (FORM 안으로)</td></tr><tr><th><kbd>F6</kbd></th><td>한 줄 (FORM은 한 번에)</td></tr><tr><th><kbd>F7</kbd></th><td>FORM 끝내고 돌아가기</td></tr><tr><th><kbd>F8</kbd></th><td>다음 브레이크포인트까지</td></tr></table>
     <a href="guide.html#debug">디버깅 도움말</a></div>
@@ -895,11 +895,12 @@ function reloadAll(){
   setH(); addEventListener('resize',setH);
   const side=document.getElementById('side');
   document.getElementById('tg').addEventListener('click',()=>document.body.classList.toggle('side-open'));
-  // 넓은 화면: 목차 접기/펴기 (기본은 펼침, 고른 상태는 기억)
+  // 넓은 화면: 목차 접기/펴기
   const tab=document.getElementById('sideTab');
   const setHide=h=>{ document.body.classList.toggle('side-hide',h); tab.title=h?'목차 펴기':'목차 접기'; };
-  setHide(store.get('ss_side_hide')==='1');
-  tab.addEventListener('click',()=>{ const h=!document.body.classList.contains('side-hide'); setHide(h); store.put('ss_side_hide',h?'1':'0'); });
+  // 페이지를 열 때는 항상 펼친 상태로 시작 (접은 건 그 페이지에서만)
+  setHide(false);
+  tab.addEventListener('click',()=>{ setHide(!document.body.classList.contains('side-hide')); });
   side.addEventListener('click',e=>{ if(e.target.closest('a')) document.body.classList.remove('side-open'); });
   const top=document.getElementById('totop');
   addEventListener('scroll',()=>top.classList.toggle('show',scrollY>400),{passive:true});

@@ -83,6 +83,9 @@ if(SS.token && SS.loginId && !ls.get('ss_owner')) ls.set('ss_owner', SS.loginId)
 const css = `
 .login{font:inherit;font-size:13px;border:1px solid #e3e6ee;background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 .login.on{background:#f1ecfa;color:#6b4fa0;border-color:transparent;font-weight:600}
+.login.lo{margin-left:4px;color:#5f6878;font-weight:400}
+.login.lo:hover{border-color:#c9cedb;color:#1f2430}
+.login[hidden]{display:none}
 .sv{font-size:12px;color:#6b7280;white-space:nowrap}.sv.err{color:#c0392b}
 .lm{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center}
 .lm[hidden],.lm-box [hidden]{display:none!important}
@@ -134,7 +137,15 @@ function paint(){
   const b = document.getElementById('loginBtn'); if(!b) return;
   b.textContent = SS.token ? (SS.name + ' 님') : '로그인';
   b.classList.toggle('on', !!SS.token);
+  const o = document.getElementById('logoutBtn'); if(o) o.hidden = !SS.token;
 }
+// 로그아웃 (저장 안 된 진행을 먼저 올리고 나간다)
+SS.logout = async function(){
+  const t = SS.token; if(!t) return;
+  if(SS.beforeLogout) { try{ await SS.beforeLogout(); }catch(e){} }
+  SS.logoutLocal();
+  SS.rpc('ss_logout', {p_token:t}).catch(()=>{});
+};
 
 function setup(){
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -162,6 +173,11 @@ function setup(){
   function close(){ m.hidden = true; }
   SS.openLogin = open;
   // 로그인한 뒤에 내 이름을 누르면 바로 마이페이지로 (마이페이지에서는 내 정보·로그아웃 창)
+  // 이름 옆 로그아웃 버튼
+  const lo = document.createElement('button');
+  lo.type = 'button'; lo.id = 'logoutBtn'; lo.className = 'login lo'; lo.textContent = '로그아웃'; lo.hidden = !SS.token;
+  btn.after(lo);
+  lo.addEventListener('click', ()=>SS.logout());
   btn.addEventListener('click', ()=>{
     if(SS.token && !/mypage\.html$/.test(location.pathname)){ location.href = 'mypage.html'; return; }
     open();
@@ -180,10 +196,7 @@ function setup(){
     $('lmGo').disabled = true;
     try{
       if(mode==='out'){
-        const t = SS.token;
-        if(SS.beforeLogout) await SS.beforeLogout();
-        SS.logoutLocal(); close();
-        SS.rpc('ss_logout', {p_token:t}).catch(()=>{});
+        close(); await SS.logout();
         return;
       }
       if(!id){ msg.className='lm-msg'; msg.textContent='아이디를 넣어 주세요.'; return; }

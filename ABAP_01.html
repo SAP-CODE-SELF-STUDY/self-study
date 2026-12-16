@@ -353,9 +353,27 @@ section>details.orig+details.orig{border-top:none}
   body.side-hide .side{width:0;border:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 로그인해야 풀 수 있게 */
+body.locked{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(245,246,250,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(28,34,48,.12);word-break:keep-all}
+.gate-box h2{margin:0 0 8px;font-size:19px;text-align:center}
+.gate-box p{margin:0 0 18px;color:var(--sub);font-size:14.5px;line-height:1.6}
+.gate-box .acts{display:flex;gap:8px;justify-content:center}
+.gate-box button,.gate-box a{font:inherit;font-size:14.5px;padding:8px 18px;border-radius:8px;cursor:pointer;text-decoration:none}
+.gate-box button{background:#6b4fa3;border:1px solid #6b4fa3;color:#fff}
+.gate-box a{border:1px solid var(--line);color:var(--tx);background:#fff}
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h2>로그인하고 풀어요</h2>
+    <p>문제는 로그인한 사람만 풀 수 있어요.<br>반 번호(G##)와 비밀번호로 로그인해 주세요.</p>
+    <div class="acts"><button type="button" id="gateLogin">로그인</button><a href="index.html">메인으로</a></div>
+  </div>
+</div>
 <header>
   <div class="top">
     <button class="tg" id="tg" aria-label="목차">☰</button>
@@ -1170,6 +1188,15 @@ async function qLoad(){
 let qWasIn = !!SS.token;
 SS.onChange(()=>{ if(!!SS.token !== qWasIn){ qWasIn = !!SS.token; qLoad(); } });
 qLoad();
+// ---- 로그인해야 풀 수 있게 ----
+function gateSync(){
+  const on = !SS.token;
+  document.getElementById('gate').hidden = !on;
+  document.body.classList.toggle('locked', on);
+}
+document.getElementById('gateLogin').addEventListener('click', ()=>SS.openLogin && SS.openLogin());
+SS.onChange(gateSync);
+gateSync();
 </script>
 </body>
 </html>

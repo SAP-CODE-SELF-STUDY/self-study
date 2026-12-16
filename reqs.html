@@ -36,11 +36,12 @@ body .pg .full .bar i{background:#1e7d4f}
 .tb{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e2e5ea}
 .tb-in{max-width:1040px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:6px}
 .tb-logo{font-weight:800;font-size:16px;color:#1f2430;text-decoration:none;margin-right:14px;white-space:nowrap}
-.tb-logo .ico{width:1.1em;height:1.1em;vertical-align:-0.17em;margin-right:6px}
+.tb-logo{display:inline-flex;align-items:center;gap:6px;height:100%}
+.tb-logo .ico{width:1.1em;height:1.1em;flex:none;display:block;margin-top:-1px}
 .tb-logo.on{color:#1f2430}
 .tb-nav{display:flex;align-items:stretch;gap:2px;height:100%;overflow-x:auto;scrollbar-width:none}
 .tb-nav::-webkit-scrollbar{display:none}
-.tb-nav a{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14.5px;font-weight:600;color:#5b6474;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tb-nav a{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14.5px;font-weight:600;color:#5b6474;text-decoration:none;border-bottom:3px solid transparent;border-top:3px solid transparent;white-space:nowrap}   /* 위아래 테두리를 같게 해서 글자가 가운데에 오게 */
 .tb-nav a:hover{color:#1f2430;background:#f5f6fa}
 .tb-nav a.on{color:var(--tc);border-bottom-color:var(--tc)}
 .tb-nav a .dot{width:8px;height:8px;border-radius:50%;background:var(--tc)}

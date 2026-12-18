@@ -19,11 +19,11 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid 
 .me{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px}
 .me input{width:44px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:center}
 .prog{font-size:13px;color:var(--sub)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:thin}
-nav a{flex:none;display:flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}
-nav a small{font-weight:400;color:var(--sub);font-size:11px}
-nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
-nav a.on small{color:#dfe6fb}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:thin}
+#nav a{flex:none;display:flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}
+#nav a small{font-weight:400;color:var(--sub);font-size:11px}
+#nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#nav a.on small{color:#dfe6fb}
 main{max-width:900px;margin:0 auto;padding:14px}
 .intro{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
 .intro h3{margin:0 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
@@ -129,7 +129,7 @@ body.side-hide .side-tab::before{content:"›"}
 #totop{position:fixed;right:16px;bottom:16px;z-index:30;padding:8px 12px;border:none;border-radius:999px;background:var(--tx);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s}
 #totop.show{opacity:.85;pointer-events:auto}
 #totop:hover{opacity:1}
-@media (min-width:900px){ header nav{display:none} }
+@media (min-width:900px){ header #nav{display:none} }
 @media (max-width:899px){
   .tg{display:inline-block}
   .side{position:fixed;left:0;top:var(--hh,60px);z-index:20;background:#fff;border-right:1px solid var(--line);box-shadow:4px 0 16px rgba(0,0,0,.12);transform:translateX(-105%);transition:transform .2s;width:250px}
@@ -333,13 +333,14 @@ section>details.orig+details.orig{border-top:none}
 h1 .home-a{white-space:nowrap}
 h1 .home-ico{width:1em;height:1em;vertical-align:-0.12em;margin-right:5px}
 /* 제목의 에러 수정 / 추가 요청 표시 */
-h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-right:6px;vertical-align:0.15em}
-h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
-h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
+.mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;margin-right:6px;vertical-align:0.15em}
+.mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
+.mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
 @media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
 /* 필독 상자 (04 등) */
 .intro .must{font-weight:400;margin:10px 0 4px;padding:10px 14px;border:1px solid #f0b8b8;border-radius:8px;background:#fdf1f0;color:#7a2e2b;font-size:14.5px;line-height:1.6}
 .intro .must b{color:#c0392b}
+.intro .must .must-2{margin-top:8px;padding-top:8px;border-top:1px dashed #f0b8b8}
 /* 필독 패키지: 제목과 경고를 한 빨간 상자로 */
 .intro.must-intro{border-color:#f0b8b8;overflow:hidden}
 .intro.must-intro>summary{background:#fdf1f0}
@@ -403,6 +404,48 @@ body.locked{overflow:hidden}
 .gate-box button,.gate-box a{font:inherit;font-size:14.5px;padding:8px 18px;border-radius:8px;cursor:pointer;text-decoration:none}
 .gate-box button{background:#6b4fa3;border:1px solid #6b4fa3;color:#fff}
 .gate-box a{border:1px solid var(--line);color:var(--tx);background:#fff}
+
+.tb{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e2e5ea}
+.tb-in{max-width:1040px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:6px}
+.tb.wide .tb-in{max-width:none;padding:0 20px}
+.tb-logo{font-weight:800;font-size:16px;color:#1f2430;text-decoration:none;margin-right:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:100%}
+.tb-logo .ico{width:1.1em;height:1.1em;flex:none;display:block;margin-top:-1px}
+.tb-nav{display:flex;align-items:stretch;gap:2px;height:100%}
+.tb-dd{position:relative;display:flex}
+.tb-nav a.tb-t{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14.5px;font-weight:600;color:#5b6474;text-decoration:none;border-bottom:3px solid transparent;border-top:3px solid transparent;white-space:nowrap}
+.tb-nav a.tb-t:hover,.tb-dd:hover>a.tb-t{color:#1f2430;background:#f5f6fa}
+.tb-nav a.tb-t.on{color:var(--tc);border-bottom-color:var(--tc)}
+.tb-nav a.tb-t .dot{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.tb-nav a.tb-t .car{font-size:10px;color:#9aa1ad;margin-left:-2px}
+.t-bug{--tc:#c0504d}.t-req{--tc:#2f5fd0}
+.tb-menu{display:none;position:absolute;top:100%;left:0;z-index:60;min-width:250px;background:#fff;border:1px solid #e2e5ea;border-radius:0 0 10px 10px;box-shadow:0 10px 24px rgba(20,30,50,.12);padding:6px}
+.tb-dd:hover .tb-menu,.tb-dd:focus-within .tb-menu{display:block}
+.tb-menu a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:6px;font-size:14px;color:#1f2430;text-decoration:none;white-space:nowrap}
+.tb-menu a b{min-width:22px;color:var(--tc)}
+.tb-menu a:hover{background:#f3f5f9}
+.tb-menu a.cur{background:#f3f5f9;font-weight:700}
+.tb-menu .soon{padding:6px 10px 4px;font-size:12.5px;color:#9aa1ad}
+.tb-menu hr{border:none;border-top:1px solid #eef0f3;margin:4px 2px}
+.tb-me{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tb-me .sv{font-size:12.5px;color:#8a92a0;transition:opacity .4s}
+.tb-me .sv.err{color:#c0392b}
+.tb-me .sv.fade{opacity:0}
+.tb-help{font-size:13px;font-weight:400;color:#5f6878;text-decoration:none;padding:3px 10px;border:1px solid #e3e6ee;border-radius:6px;background:#fff;margin-left:4px}
+.tb-help:hover{color:#1f2430;border-color:#c9ced6}
+.tb-help.on{color:#1f2430;background:#f0f2f6;border-color:#c9ced6}
+.tb .tg{margin-right:8px}
+@media (max-width:700px){
+  .tb-in{padding:0 12px;height:auto;flex-wrap:wrap;row-gap:0}
+  .tb-logo{height:46px}
+  .tb-nav{order:3;width:100%;height:42px;margin:0 -12px;padding:0 4px;border-top:1px solid #eef0f3}
+  .tb-nav a.tb-t{padding:0 10px;font-size:14px}
+  .tb-nav a.tb-t .car,.tb-menu{display:none!important}
+  .tb-me .sv{display:none}
+}
+
+/* 본문 맨 위 패키지 제목 */
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-size:21px;font-weight:800;color:#1f2430}
+.ptitle .mode-b{margin:0;vertical-align:0}
 </style>
 </head>
 <body class="locked">
@@ -413,20 +456,14 @@ body.locked{overflow:hidden}
     <div class="acts"><button type="button" id="gateLogin">로그인</button><a href="index.html">메인으로</a></div>
   </div>
 </div>
-<header>
-  <div class="top">
-    <button class="tg" id="tg" aria-label="목차">☰</button>
-    <h1><a href="index.html" class="home-a" title="홈으로"><svg class="home-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="home-t">SAP 자습</span></a> · <span class="mode-b mb-bug">에러 수정</span>02. 기본 문법</h1>
-    <!--PKGNAV--><div class="pkgnav"><a class="pb" href="ABAP_01.html" title="이전 패키지">‹</a><details class="pkgdd"><summary>02 패키지 ▾</summary><div class="menu"><a href="ABAP_01.html"><b>01</b>타입 &amp; 변수 선언</a><a href="ABAP_02.html" class=cur><b>02</b>기본 문법</a><a href="ABAP_03.html"><b>03</b>Selection Screen</a><a href="ABAP_04.html"><b>04</b>Screen (Module Pool)</a><span><b>05</b>Modulization · 준비 중</span><span><b>06</b>Open SQL · 준비 중</span><span><b>07</b>ALV · 준비 중</span><span><b>08</b>심화 문법 · 준비 중</span><span><b>09</b>Control Framework · 준비 중</span><span><b>10</b>New Syntax · 준비 중</span><span><b>11</b>응용 예제 · 준비 중</span><span><b>99</b>분류전 예제 · 준비 중</span><hr><a href="REQ_02.html"><b>+</b>이 패키지 추가 요청</a><a href="bugs.html"><b>!</b>에러 수정 목록</a><a href="reqs.html"><b>+</b>추가 요청 목록</a><a href="index.html"><b>⌂</b>홈</a><a href="guide.html"><b>?</b>도움말</a></div></details><a class="pb" href="ABAP_03.html" title="다음 패키지">›</a></div><script>document.addEventListener('click',e=>{document.querySelectorAll('.pkgdd[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});</script><!--/PKGNAV-->
-    <label class="me">내 번호 G<input id="num" maxlength="2" placeholder="##"></label>
-        <a class="hlink" href="guide.html">도움말</a>
-    <button class="login" id="loginBtn" type="button">로그인</button><span class="sv" id="saveSt"></span>
-  </div>
+<header class="tb wide"><div class="tb-in"><button class="tg" id="tg" type="button" aria-label="목차">☰</button><a class="tb-logo" href="index.html" title="홈으로"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg>SAP 자습</a><nav class="tb-nav"><div class="tb-dd t-bug"><a class="tb-t t-bug on" href="bugs.html"><span class="dot"></span>에러 수정<span class="car">▾</span></a><div class="tb-menu"><a href="ABAP_01.html"><b>01</b>타입 &amp; 변수 선언</a><a href="ABAP_02.html" class=cur><b>02</b>기본 문법</a><a href="ABAP_03.html"><b>03</b>Selection Screen</a><a href="ABAP_04.html"><b>04</b>Screen (Module Pool)</a><div class="soon">05번부터는 준비 중이에요</div><hr><a href="bugs.html"><b>☰</b>에러 수정 목록 전체</a></div></div><div class="tb-dd t-req"><a class="tb-t t-req" href="reqs.html"><span class="dot"></span>추가 요청<span class="car">▾</span></a><div class="tb-menu"><a href="REQ_01.html"><b>01</b>타입 &amp; 변수 선언</a><a href="REQ_02.html"><b>02</b>기본 문법</a><a href="REQ_03.html"><b>03</b>Selection Screen</a><a href="REQ_04.html"><b>04</b>Screen (Module Pool)</a><div class="soon">05번부터는 준비 중이에요</div><hr><a href="reqs.html"><b>☰</b>추가 요청 목록 전체</a></div></div></nav><div class="tb-me"><span class="sv" id="saveSt"></span><button class="login" id="loginBtn" type="button">로그인</button><a class="tb-help" href="guide.html">도움말</a></div></div>
   <nav id="nav"><a href="#p00">00<small>3</small></a><a href="#p01">01<small>3</small></a><a href="#p02">02<small>2</small></a><a href="#p03">03<small>2</small></a><a href="#p04">04<small>3</small></a><a href="#p05">05<small>2</small></a><a href="#p06">06<small>1</small></a><a href="#p07">07<small>2</small></a><a href="#p08">08<small>2</small></a><a href="#p09">09<small>2</small></a><a href="#p10">10<small>2</small></a><a href="#p11">11<small>0</small></a><a href="#p12">12<small>0</small></a><a href="#p13">13<small>0</small></a></nav>
 </header>
+<input id="num" type="hidden">
 <div class="wrap">
 <aside class="side" id="side"><div class="side-in"><div class="st">02. 기본 문법</div><div class="sprog" id="prog"></div><div class="grp"><a href="#p00"><span class="pid2">00</span>입력받고 출력하기</a><a class="sub" href="#b00_1">문제 00-1 · 활성화 오류</a><a class="sub" href="#b00_2">문제 00-2 · 실행 결과</a><a class="sub" href="#b00_3">문제 00-3 · 실행 결과</a></div><div class="grp"><a href="#p01"><span class="pid2">01</span>IF 조건문</a><a class="sub" href="#b01_1">문제 01-1 · 실행 결과</a><a class="sub" href="#b01_2">문제 01-2 · 활성화 오류</a><a class="sub" href="#b01_3">문제 01-3 · 실행 결과</a></div><div class="grp"><a href="#p02"><span class="pid2">02</span>CASE 조건문 (라디오 버튼)</a><a class="sub" href="#b02_1">문제 02-1 · 실행 결과</a><a class="sub" href="#b02_2">문제 02-2 · 실행 결과</a></div><div class="grp"><a href="#p03"><span class="pid2">03</span>CASE 조건문 (문자열)</a><a class="sub" href="#b03_1">문제 03-1 · 실행 결과</a><a class="sub" href="#b03_2">문제 03-2 · 실행 결과</a></div><div class="grp"><a href="#p04"><span class="pid2">04</span>DO n TIMES 반복문 (구구단)</a><a class="sub" href="#b04_1">문제 04-1 · 실행 결과</a><a class="sub" href="#b04_2">문제 04-2 · 실행 결과</a><a class="sub" href="#b04_3">문제 04-3 · 실행 결과</a></div><div class="grp"><a href="#p05"><span class="pid2">05</span>DO 반복문 (출력 위치 지정)</a><a class="sub" href="#b05_1">문제 05-1 · 실행 결과</a><a class="sub" href="#b05_2">문제 05-2 · 실행 결과</a></div><div class="grp"><a href="#p06"><span class="pid2">06</span>DO 반복문 + EXIT</a><a class="sub" href="#b06_1">문제 06-1 · 실행 결과</a></div><div class="grp"><a href="#p07"><span class="pid2">07</span>WHILE 반복문</a><a class="sub" href="#b07_1">문제 07-1 · 실행 결과</a><a class="sub" href="#b07_2">문제 07-2 · 활성화 오류</a></div><div class="grp"><a href="#p08"><span class="pid2">08</span>CHECK</a><a class="sub" href="#b08_1">문제 08-1 · 실행 결과</a><a class="sub" href="#b08_2">문제 08-2 · 실행 결과</a></div><div class="grp"><a href="#p09"><span class="pid2">09</span>EXIT</a><a class="sub" href="#b09_1">문제 09-1 · 실행 결과</a><a class="sub" href="#b09_2">문제 09-2 · 실행 결과</a></div><div class="grp"><a href="#p10"><span class="pid2">10</span>EXIT · CHECK · CONTINUE · RETURN 비교</a><a class="sub" href="#b10_1">문제 10-1 · 실행 결과</a><a class="sub" href="#b10_2">문제 10-2 · 실행 결과</a></div><div class="grp"><a href="#p11"><span class="pid2">11</span>MESSAGE 출력</a></div><div class="grp"><a href="#p12"><span class="pid2">12</span>Message Class</a></div><div class="grp"><a href="#p13"><span class="pid2">13</span>SPLIT</a></div></div><button class="side-tab" id="sideTab" type="button" title="목차 접기"></button></aside>
 <main>
+  <div class="ptitle"><span class="mode-b mb-bug">에러 수정</span>02. 기본 문법</div>
   <details class="intro" id="intro">
     <summary><h3>진행 방법 </h3><a class="help" href="guide.html">패키지·프로그램 만드는 법은 도움말에</a></summary>
     <ol>
@@ -1107,7 +1144,11 @@ const PKG = '02';
 const K_SOLVED = 'ss_solved_'+PKG+'_', K_PICK = 'ss_pick_'+PKG+'_', K_MEMO = 'ss_guess_'+PKG+'_';
 const cloud = { queue: new Set(), timer: null };
 const saveSt = document.getElementById('saveSt');
-function setSt(t, err){ saveSt.textContent = t; saveSt.classList.toggle('err', !!err); }
+let stTimer;
+function setSt(t, err){   // '✓' 로 끝나는 완료 메시지는 2초 뒤 사라지고, 실패 메시지는 남는다
+  clearTimeout(stTimer); saveSt.textContent = t; saveSt.classList.toggle('err', !!err); saveSt.classList.remove('fade');
+  if(!err && /✓$/.test(t)) stTimer = setTimeout(()=>saveSt.classList.add('fade'), 2000);
+}
 function bugOf(k){
   for(const p of [K_SOLVED, K_PICK, K_MEMO]) if(k.startsWith(p)) return k.slice(p.length);
   return null;

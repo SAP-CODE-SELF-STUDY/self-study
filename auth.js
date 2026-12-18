@@ -39,7 +39,7 @@ const SS = window.SS = {
   },
   logoutLocal(){
     SS.token = SS.name = SS.loginId = null;
-    ls.del('ss_token'); ls.del('ss_name'); ls.del('ss_login_id');
+    ls.del('ss_token'); ls.del('ss_name'); ls.del('ss_login_id'); ls.del('ss_sum_cache');
     clearProgress(); ls.del('ss_owner');   // 로그아웃하면 이 기기의 진행 기록도 지운다 (서버에는 남아 있음)
     SS.emit();
   },

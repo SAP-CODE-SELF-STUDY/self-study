@@ -246,15 +246,23 @@ function setup(){
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 
 // ---- 사이드바 너비를 마우스로 조절 (넓은 화면만, 고른 너비는 기억) ----
-// 사이드바를 넓히면 본문이 그만큼 좁아지고, 좁히면 본문이 넓어진다. 경계를 더블클릭하면 처음 너비로
-const SIDE_DEF = 232, SIDE_MIN = 180, SIDE_MAX = 420, MAIN_DEF = 880;
+// 사이드바를 넓혀도 본문 폭(880px)은 그대로 두고, 본문 양옆 빈 공간이 줄어든다.
+// 빈 공간이 다 떨어지면 본문이 MAIN_MIN 아래로 줄지 않도록 사이드바 쪽을 멈춘다. 경계를 더블클릭하면 처음 너비로
+const SIDE_DEF = 232, SIDE_MIN = 180, SIDE_MAX = 420, MAIN_MIN = 640;
+function sideMax(){
+  // 화면 폭 - 오른쪽 칸(넓은 화면에서만) - 여백 - 본문 최소 폭
+  const rail = innerWidth >= 1480 ? 260 + 32 : 0;
+  return Math.max(SIDE_MIN, Math.min(SIDE_MAX, innerWidth - rail - 72 - MAIN_MIN));
+}
 function applySide(w){
-  const r = document.documentElement.style;
-  r.setProperty('--side-w', w + 'px');
-  r.setProperty('--main-w', (MAIN_DEF + SIDE_DEF - w) + 'px');
+  w = Math.round(Math.min(sideMax(), Math.max(SIDE_MIN, w)));
+  document.documentElement.style.setProperty('--side-w', w + 'px');
+  return w;
 }
 const savedSide = +ls.get('ss_side_w');
 if(savedSide >= SIDE_MIN && savedSide <= SIDE_MAX) applySide(savedSide);
+// 창 크기가 바뀌면 고른 너비를 다시 맞춘다 (본문이 너무 좁아지지 않게)
+addEventListener('resize', ()=>{ const w = +ls.get('ss_side_w'); if(w) applySide(w); });
 function setupGrip(){
   const side = document.getElementById('side');
   if(!side || side.querySelector('.side-grip')) return;
@@ -272,10 +280,7 @@ body.side-hide .side-grip{display:none}
   g.className = 'side-grip'; g.title = '끌어서 목차 너비 조절 · 더블클릭하면 처음 너비로';
   side.append(g);
   let x0 = 0, w0 = 0;
-  const move = e => {
-    const w = Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w0 + e.clientX - x0)));
-    applySide(w);
-  };
+  const move = e => { applySide(w0 + e.clientX - x0); };
   const up = () => {
     document.body.classList.remove('side-drag');
     removeEventListener('pointermove', move); removeEventListener('pointerup', up);

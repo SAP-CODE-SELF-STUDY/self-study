@@ -337,6 +337,15 @@ h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;p
 h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
 h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
 @media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
+/* 필독 상자 (04 등) */
+.intro .must{font-weight:400;margin:10px 0 4px;padding:10px 14px;border:1px solid #f0b8b8;border-radius:8px;background:#fdf1f0;color:#7a2e2b;font-size:14.5px;line-height:1.6}
+.intro .must b{color:#c0392b}
+/* 필독 패키지: 제목과 경고를 한 빨간 상자로 */
+.intro.must-intro{border-color:#f0b8b8;overflow:hidden}
+.intro.must-intro>summary{background:#fdf1f0}
+.intro.must-intro>summary h3{color:#c0392b}
+.intro.must-intro{background:#fdf1f0;margin-bottom:12px}
+.intro.must-intro .must{box-sizing:border-box;width:100%;margin:0;padding:0 20px 14px;border:0;border-radius:0;background:none}
 /* 추가 요청 */
 .ln.chg{background:rgba(96,150,240,.22)}
 .ln.chg .no{color:#9cc3f0}
@@ -421,7 +430,7 @@ body.locked{overflow:hidden}
   <details class="intro" id="intro">
     <summary><h3>추가 요청 진행 방법 </h3><a class="help" href="guide.html">패키지·프로그램 만드는 법은 도움말에</a></summary>
     <ol>
-      <li>요청 카드의 <b>내 프로그램</b>을 열어요. 버그 문제를 풀었다면 이미 있는 프로그램이에요. 없으면 만들고, <b>원본 복사</b>로 덮어쓴 뒤 활성화해요.</li>
+      <li>요청 카드의 <b>내 프로그램</b>(예: <code class="nm" data-name="YG##_ABAP_02_04">YG##_ABAP_02_04</code>)을 열어요. 버그 문제에서 쓰던 그 프로그램이에요. 없으면 만들고, <b>원본 복사</b>로 덮어쓴 뒤 활성화해요. 버그 문제를 다시 풀고 싶으면 그 페이지에서 버그 소스를 다시 덮어쓰면 돼요.<br><span style="color:var(--sub)">(선택) 만든 결과를 남겨 두고 싶으면, 다 만든 뒤 <code>_R1</code>처럼 새 이름으로 복사해 두세요.</span></li>
       <li>원본을 한 번 실행해서 지금 어떻게 동작하는지 봐요.</li>
       <li class="key"><b>★ 요청을 읽고, 어디를 고칠지 먼저 정해요.</b> 선언부인지, 이벤트인지, 화면인지. 손대기 전에 메모에 적어 두면 좋아요.</li>
       <li>📘 참고 자료를 옆에 띄워 두고 직접 만들어요. 막히면 힌트를 하나씩 열어요.</li>
@@ -434,7 +443,7 @@ body.locked{overflow:hidden}
 <div class="bug req" id="r00_1">
 <div class="bh"><span class="bn">요청 1</span><span class="kind dev">동료 요청</span><span class="rq-title">체크하면 2단부터 9단까지 한 번에</span>
 <button class="cp" data-src="o02_04">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_04">YG##_ABAP_02_04</code> <span class="dim">· 04번 「DO n TIMES 반복문 (구구단)」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_04">YG##_ABAP_02_04</code> <span class="dim">· 04번 「DO n TIMES 반복문 (구구단)」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o02_04"></div></details>
 <div class="rq"><b>💬 요청</b><span>구구단 프로그램에 체크박스 하나만 추가해 주실 수 있어요? 체크하고 실행하면 단수 입력이랑 상관없이 2단부터 9단까지 한 번에 다 찍히게요. 단이 바뀔 때마다 줄(ULINE)로 구분되면 좋겠어요.</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#ch04" target="abap_book">4장 조건문과 반복문 (반복문 안의 반복문) ↗</a><a href="https://jungds.github.io/abap-basic/#ch05" target="abap_book">5장 Selection Screen (체크박스) ↗</a></div>
@@ -457,7 +466,7 @@ body.locked{overflow:hidden}
 <div class="bug req" id="r00_2">
 <div class="bh"><span class="bn">요청 2</span><span class="kind dev">동료 요청</span><span class="rq-title">쉼표로 이어진 이름을 나눠서 넣기</span>
 <button class="cp" data-src="o02_08">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_08">YG##_ABAP_02_08</code> <span class="dim">· 08번 「CHECK」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_08">YG##_ABAP_02_08</code> <span class="dim">· 08번 「CHECK」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o02_08"></div></details>
 <div class="rq"><b>💬 요청</b><span>다른 시스템에서 이름이 &#x27; 영희, 부엉이 ,철수&#x27; 처럼 쉼표로 이어진 한 줄로 와요. 이걸 쉼표 기준으로 나누고, 앞뒤 빈칸을 없앤 다음 기존 명단(gt_data)에 같이 넣어 주실 수 있어요?</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#s3-6" target="abap_book">3-6 문자열 다루기 ↗</a></div>
@@ -475,7 +484,7 @@ body.locked{overflow:hidden}
 <div class="bug req" id="r00_3">
 <div class="bh"><span class="bn">요청 3</span><span class="kind dev">동료 요청</span><span class="rq-title">환영한 사람 수와 이씨 성 세기</span>
 <button class="cp" data-src="o02_08">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_08">YG##_ABAP_02_08</code> <span class="dim">· 08번 「CHECK」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_08">YG##_ABAP_02_08</code> <span class="dim">· 08번 「CHECK」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o02_08"></div></details>
 <div class="rq"><b>💬 요청</b><span>환영 메시지 끝에 &quot;환영한 사람: 4 명&quot;처럼 몇 명인지 찍어 주시고요, 명단 전체에서 이름이 &quot;이&quot;로 시작하는 사람이 몇 명인지도 같이 세어 주실 수 있어요?</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#ch04" target="abap_book">4장 조건문과 반복문 (비교 연산자) ↗</a><a href="https://jungds.github.io/abap-basic/#s3-6" target="abap_book">3-6 문자열 다루기 ↗</a></div>
@@ -492,7 +501,7 @@ body.locked{overflow:hidden}
 <div class="bug req" id="r00_4">
 <div class="bh"><span class="bn">요청 4</span><span class="kind dev">동료 요청</span><span class="rq-title">학생 목록 이름순 정렬과 총 인원</span>
 <button class="cp" data-src="o01_05">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_05">YG##_ABAP_01_05</code> <span class="dim">· 01 패키지 05번 「Internal Table 문법 연습」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_01_05">YG##_ABAP_01_05</code> <span class="dim">· 01 패키지 05번 「Internal Table 문법 연습」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o01_05"></div></details>
 <div class="rq"><b>💬 요청</b><span>01 패키지 05번 학생 프로그램 있잖아요. &quot;Internal Table의 모든 데이터 출력&quot; 목록을 이름순으로 정렬해서 보여 주시고, 목록 위에 &quot;총 몇 명&quot;도 찍어 주실 수 있어요?</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#s8-6" target="abap_book">8-6 고치기·지우기·정렬하기 ↗</a><a href="https://jungds.github.io/abap-basic/#s8-4" target="abap_book">8-4 LOOP AT ↗</a></div>
@@ -511,7 +520,7 @@ body.locked{overflow:hidden}
 <div class="bug req" id="r00_5">
 <div class="bh"><span class="bn">요청 5</span><span class="kind dev">동료 요청</span><span class="rq-title">MESSAGE 타입별 CASE 정리</span>
 <button class="cp" data-src="o02_11">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_11">YG##_ABAP_02_11</code> <span class="dim">· 11번 「MESSAGE 출력」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="YG##_ABAP_02_11">YG##_ABAP_02_11</code> <span class="dim">· 11번 「MESSAGE 출력」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o02_11"></div></details>
 <div class="rq"><b>💬 요청</b><span>메시지 프로그램 보니까 WHEN &#x27;I&#x27; 가 다섯 번이나 들어가 있더라고요. S, I, W, E 네 가지만 처리하게 깔끔하게 정리해 주시고, 그 밖의 타입(A, X나 아무 글자)을 넣으면 &#x27;지원하지 않는 메시지 타입입니다.&#x27; 정보 메시지를 띄워 주세요.</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="https://jungds.github.io/abap-basic/#ch04" target="abap_book">4장 조건문과 반복문 (CASE) ↗</a><a href="https://jungds.github.io/abap-basic/#ch05" target="abap_book">5장 Selection Screen (메시지) ↗</a></div>

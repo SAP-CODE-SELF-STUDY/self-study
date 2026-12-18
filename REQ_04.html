@@ -337,6 +337,15 @@ h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;p
 h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
 h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
 @media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
+/* 필독 상자 (04 등) */
+.intro .must{font-weight:400;margin:10px 0 4px;padding:10px 14px;border:1px solid #f0b8b8;border-radius:8px;background:#fdf1f0;color:#7a2e2b;font-size:14.5px;line-height:1.6}
+.intro .must b{color:#c0392b}
+/* 필독 패키지: 제목과 경고를 한 빨간 상자로 */
+.intro.must-intro{border-color:#f0b8b8;overflow:hidden}
+.intro.must-intro>summary{background:#fdf1f0}
+.intro.must-intro>summary h3{color:#c0392b}
+.intro.must-intro{background:#fdf1f0;margin-bottom:12px}
+.intro.must-intro .must{box-sizing:border-box;width:100%;margin:0;padding:0 20px 14px;border:0;border-radius:0;background:none}
 /* 추가 요청 */
 .ln.chg{background:rgba(96,150,240,.22)}
 .ln.chg .no{color:#9cc3f0}
@@ -421,7 +430,7 @@ body.locked{overflow:hidden}
   <details class="intro" id="intro">
     <summary><h3>추가 요청 진행 방법 </h3><a class="help" href="guide.html">패키지·프로그램 만드는 법은 도움말에</a></summary>
     <ol>
-      <li>요청 카드의 <b>내 프로그램</b>을 열어요. 버그 문제를 풀었다면 이미 있는 프로그램이에요. 없으면 만들고, <b>원본 복사</b>로 덮어쓴 뒤 활성화해요.</li>
+      <li>요청 카드의 <b>내 프로그램</b>(예: <code class="nm" data-name="SAPMYG##_ABAP_04_00">SAPMYG##_ABAP_04_00</code>)을 열어요. 버그 문제에서 쓰던 그 프로그램이에요. 없으면 만들고, <b>원본 복사</b>로 덮어쓴 뒤 활성화해요. 버그 문제를 다시 풀고 싶으면 그 페이지에서 버그 소스를 다시 덮어쓰면 돼요.<br><span style="color:var(--sub)">(선택) 만든 결과를 남겨 두고 싶으면, 다 만든 뒤 <code>_R1</code>처럼 새 이름으로 복사해 두세요.</span></li>
       <li>원본을 한 번 실행해서 지금 어떻게 동작하는지 봐요.</li>
       <li class="key"><b>★ 요청을 읽고, 어디를 고칠지 먼저 정해요.</b> 선언부인지, 이벤트인지, 화면인지. 손대기 전에 메모에 적어 두면 좋아요.</li>
       <li>📘 참고 자료를 옆에 띄워 두고 직접 만들어요. 막히면 힌트를 하나씩 열어요.</li>
@@ -434,7 +443,7 @@ body.locked{overflow:hidden}
 <div class="bug req" id="r00_1">
 <div class="bh"><span class="bn">요청 1</span><span class="kind biz">현업 요청</span><span class="rq-title">항공사 이름 옆에 통화도 보여 주기</span>
 <button class="cp" data-src="o04_00">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_00">SAPMYG##_ABAP_04_00</code> <span class="dim">· 00번 「Simple Screen Element」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_00">SAPMYG##_ABAP_04_00</code> <span class="dim">· 00번 「Simple Screen Element」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o04_00"></div></details><details class="src orig"><summary>화면 0100 Flow Logic (원본)</summary><div class="code" data-cid="f00_0100"></div></details><details class="shots"><summary>원본 화면 그림 (2장)</summary><div class="shotgrid"><figure><a href="image/SAPMZABAP_JHY_04_00_0100_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_00_0100_RUN.png" alt="정상 실행 화면" loading="lazy"></a><figcaption>정상 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_00_0100_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_00_0100_LAYOUT.png" alt="화면 0100 Layout" loading="lazy"></a><figcaption>화면 0100 Layout</figcaption></figure></div></details>
 <div class="rq"><b>📞 요청</b><span>항공사 코드 넣고 Enter 누르면 이름이 나오잖아요. 그 옆에 그 항공사가 쓰는 통화(USD, EUR 같은 거)도 같이 보여 주세요. 정산할 때 같이 봐야 해서요.</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="ABAP_04.html#p00" target="_blank">이 페이지 00번 원본 (항공사 이름 조회) ↗</a><a href="https://jungds.github.io/abap-basic/#ch09" target="abap_book">9장 Open SQL (SELECT SINGLE) ↗</a></div>
@@ -450,7 +459,7 @@ LH를 넣고 Enter → Lufthansa           EUR</pre></div><div class="box note r
 <div class="bug req" id="r00_2">
 <div class="bh"><span class="bn">요청 2</span><span class="kind biz">현업 요청</span><span class="rq-title">두 번째 화면에도 뒤로 가기 버튼</span>
 <button class="cp" data-src="o04_04">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_04">SAPMYG##_ABAP_04_04</code> <span class="dim">· 04번 「Screen 이동 (SET SCREEN / CALL SCREEN)」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_04">SAPMYG##_ABAP_04_04</code> <span class="dim">· 04번 「Screen 이동 (SET SCREEN / CALL SCREEN)」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o04_04"></div></details><details class="src orig"><summary>화면 0100 Flow Logic (원본)</summary><div class="code" data-cid="f04_0100"></div></details><details class="src orig"><summary>화면 0200 Flow Logic (원본)</summary><div class="code" data-cid="f04_0200"></div></details><details class="shots"><summary>원본 화면 그림 (4장)</summary><div class="shotgrid"><figure><a href="image/SAPMZABAP_JHY_04_04_0100_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0100_RUN.png" alt="0100 실행 화면" loading="lazy"></a><figcaption>0100 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_04_0200_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0200_RUN.png" alt="0200 실행 화면" loading="lazy"></a><figcaption>0200 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_04_0100_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0100_LAYOUT.png" alt="화면 0100 Layout" loading="lazy"></a><figcaption>화면 0100 Layout</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_04_0200_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_04_0200_LAYOUT.png" alt="화면 0200 Layout" loading="lazy"></a><figcaption>화면 0200 Layout</figcaption></figure></div></details>
 <div class="rq"><b>📞 요청</b><span>두 번째 화면(0200)에는 위쪽 툴바 버튼이 하나도 안 먹어요. 첫 번째 화면처럼 뒤로 가기, 종료, 취소 버튼을 쓸 수 있게 해 주세요. 뒤로 가기를 누르면 &quot;호출&quot;로 왔을 땐 첫 화면으로 돌아가야 해요.</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="ABAP_04.html#p04" target="_blank">이 페이지 04번 원본 (SET SCREEN·CALL SCREEN) ↗</a><a href="ABAP_04.html#p01" target="_blank">이 페이지 01번 원본 (EXIT 모듈) ↗</a></div>
@@ -467,7 +476,7 @@ LH를 넣고 Enter → Lufthansa           EUR</pre></div><div class="box note r
 <div class="bug req" id="r00_3">
 <div class="bh"><span class="bn">요청 3</span><span class="kind biz">현업 요청</span><span class="rq-title">계산기에 한 글자 지우기(←) 버튼</span>
 <button class="cp" data-src="o04_05">원본 복사</button></div>
-<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_05">SAPMYG##_ABAP_04_05</code> <span class="dim">· 05번 「계산기」 원본에서 시작</span></div>
+<div class="pname">내 프로그램: <code class="nm" data-name="SAPMYG##_ABAP_04_05">SAPMYG##_ABAP_04_05</code> <span class="dim">· 05번 「계산기」 원본에서 시작 · 버그 문제와 같은 프로그램에 덮어써요</span></div>
 <details class="src orig"><summary>원본 소스 보기</summary><div class="code" data-cid="o04_05"></div></details><details class="src orig"><summary>화면 0100 Flow Logic (원본)</summary><div class="code" data-cid="f05_0100"></div></details><details class="shots"><summary>원본 화면 그림 (2장)</summary><div class="shotgrid"><figure><a href="image/SAPMZABAP_JHY_04_05_0100_RUN.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_05_0100_RUN.png" alt="정상 실행 화면" loading="lazy"></a><figcaption>정상 실행 화면</figcaption></figure><figure><a href="image/SAPMZABAP_JHY_04_05_0100_LAYOUT.png" target="_blank"><img src="image/SAPMZABAP_JHY_04_05_0100_LAYOUT.png" alt="화면 0100 Layout" loading="lazy"></a><figcaption>화면 0100 Layout</figcaption></figure></div></details>
 <div class="rq"><b>📞 요청</b><span>숫자를 잘못 누르면 C로 전부 지워야 해서 불편해요. 마지막에 누른 숫자 한 글자만 지우는 ← 버튼을 만들어 주세요. 연산자를 막 누른 뒤에는 지울 게 없으니 아무 일도 안 일어나면 돼요.</span></div>
 <div class="refs"><b>📘 참고 자료</b><a href="ABAP_04.html#p05" target="_blank">이 페이지 05번 원본 (버튼마다 Function Code) ↗</a><a href="https://jungds.github.io/abap-basic/#s3-6" target="abap_book">3-6 문자열 다루기 (길이·자르기) ↗</a></div>

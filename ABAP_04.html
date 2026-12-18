@@ -337,6 +337,15 @@ h1 .mode-b{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;p
 h1 .mode-b.mb-bug{background:#fdf1f0;color:#c0504d}
 h1 .mode-b.mb-req{background:#eef4ff;color:#2f5fd0}
 @media (max-width:700px){h1 .home-a .home-t{display:none}h1 .home-ico{margin-right:2px}}
+/* 필독 상자 (04 등) */
+.intro .must{font-weight:400;margin:10px 0 4px;padding:10px 14px;border:1px solid #f0b8b8;border-radius:8px;background:#fdf1f0;color:#7a2e2b;font-size:14.5px;line-height:1.6}
+.intro .must b{color:#c0392b}
+/* 필독 패키지: 제목과 경고를 한 빨간 상자로 */
+.intro.must-intro{border-color:#f0b8b8;overflow:hidden}
+.intro.must-intro>summary{background:#fdf1f0}
+.intro.must-intro>summary h3{color:#c0392b}
+.intro.must-intro{background:#fdf1f0;margin-bottom:12px}
+.intro.must-intro .must{box-sizing:border-box;width:100%;margin:0;padding:0 20px 14px;border:0;border-radius:0;background:none}
 /* 추가 요청 */
 .ln.chg{background:rgba(96,150,240,.22)}
 .ln.chg .no{color:#9cc3f0}
@@ -418,7 +427,8 @@ body.locked{overflow:hidden}
 <div class="wrap">
 <aside class="side" id="side"><div class="side-in"><div class="st">04. Screen (Module Pool)</div><div class="sprog" id="prog"></div><div class="grp"><a href="#p00"><span class="pid2">00</span>Simple Screen Element</a><a class="sub" href="#b00_1">문제 00-1 · 실행 결과</a><a class="sub" href="#b00_2">문제 00-2 · 실행 결과</a><a class="sub" href="#b00_3">문제 00-3 · 활성화 오류</a><a class="sub" href="#b00_4">문제 00-4 · 실행 결과</a></div><div class="grp"><a href="#p01"><span class="pid2">01</span>Modify Screen (토글 버튼)</a><a class="sub" href="#b01_1">문제 01-1 · 실행 결과</a><a class="sub" href="#b01_2">문제 01-2 · 실행 결과</a><a class="sub" href="#b01_3">문제 01-3 · 실행 결과</a><a class="sub" href="#b01_4">문제 01-4 · 실행 결과</a><a class="sub" href="#b01_5">문제 01-5 · 실행 결과</a></div><div class="grp"><a href="#p02"><span class="pid2">02</span>Subscreen</a><a class="sub" href="#b02_1">문제 02-1 · 실행 결과</a><a class="sub" href="#b02_2">문제 02-2 · 실행 결과</a><a class="sub" href="#b02_3">문제 02-3 · 실행 결과</a></div><div class="grp"><a href="#p03"><span class="pid2">03</span>Radio Button</a><a class="sub" href="#b03_1">문제 03-1 · 실행 결과</a><a class="sub" href="#b03_2">문제 03-2 · 실행 결과</a></div><div class="grp"><a href="#p04"><span class="pid2">04</span>Screen 이동 (SET SCREEN / CALL SCREEN)</a><a class="sub" href="#b04_1">문제 04-1 · 실행 결과</a><a class="sub" href="#b04_2">문제 04-2 · 실행 결과</a><a class="sub" href="#b04_3">문제 04-3 · 실행 결과</a></div><div class="grp"><a href="#p05"><span class="pid2">05</span>계산기</a><a class="sub" href="#b05_1">문제 05-1 · 실행 결과</a><a class="sub" href="#b05_2">문제 05-2 · 실행 결과</a><a class="sub" href="#b05_3">문제 05-3 · 실행 결과</a></div></div><button class="side-tab" id="sideTab" type="button" title="목차 접기"></button></aside>
 <main>
-  <details class="intro" id="intro">
+  <details class="intro must-intro" id="notice" open><summary><h3>⚠️ 주의사항</h3></summary><div class="must"><b>처음 만들 때는 꼭 강사님 패키지에서 Copy 하세요.</b> Module Pool은 소스 말고도 화면(Screen)·버튼(GUI Status)·제목(Title)·Text Element가 따로 만들어져 있어요. 새 프로그램에 소스만 붙여넣으면 화면이 없어서 실행되지 않아요.</div></details>
+    <details class="intro" id="intro">
     <summary><h3>모듈 풀 진행 방법 </h3><a class="help" href="guide.html">패키지·프로그램 만드는 법은 도움말에</a></summary>
     <ol>
   <li><b>처음 한 번: 강사님 프로그램 복사</b> — SE38(또는 SE80)에서 강사님 프로그램(<code>SAPMZABAP_JHY_04_○○</code>) → <b>Copy</b>(Ctrl+F5) → 대상 이름에 내 프로그램 이름(예: <code class="nm" data-name="SAPMYG##_ABAP_04_00">SAPMYG##_ABAP_04_00</code>) 입력 → 복사 항목에서 <b>Screens, GUI Status, Text Elements</b>는 체크, <b>Includes는 체크 해제</b> → 복사해요. 화면, 버튼, 제목은 이걸로 한 번에 넘어와요.</li>
